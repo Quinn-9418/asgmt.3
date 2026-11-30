@@ -1,885 +1,1677 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fitts' Law HCI Experiment - Concert Booking Dashboard</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Rush — 搶票大作戰</title>
+  <style>
+    :root {
+      --bg-dark: #090714;
+      --bg-gradient: radial-gradient(circle at 20% 20%, #1c1138 0%, #0d0a1f 45%, #06050e 100%);
+      --card-bg: rgba(22, 18, 46, 0.88);
+      --card-border: rgba(168, 85, 247, 0.28);
+      --neon-purple: #a855f7;
+      --neon-pink: #ec4899;
+      --neon-cyan: #06b6d4;
+      --neon-green: #10b981;
+      --neon-amber: #f59e0b;
+      --neon-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0B0E14;
-            color: #E2E8F0;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
 
-        .code-font {
-            font-family: 'JetBrains Mono', monospace;
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-        /* 靜態標靶點擊區：嚴格維護 100% 靜態幾何尺寸 */
-        .static-target {
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-            cursor: pointer;
-        }
+    /* Top Navigation Bar */
+    header {
+      width: 100%;
+      padding: 16px 32px;
+      background: rgba(11, 9, 26, 0.85);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
 
-        /* 自訂光暈 */
-        .glow-pink { box-shadow: 0 0 15px rgba(255, 42, 109, 0.6); }
-        .glow-cyan { box-shadow: 0 0 15px rgba(5, 213, 228, 0.6); }
-        .glow-mint { box-shadow: 0 0 15px rgba(0, 245, 212, 0.6); }
-        .glow-yellow { box-shadow: 0 0 15px rgba(255, 190, 11, 0.7); }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-        /* 客製化滾動條 */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #111827; }
-        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #4B5563; }
-    </style>
+    .brand-logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 880px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 30px rgba(168, 85, 247, 0.12);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 34px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(236, 72, 153, 0.65);
+    }
+
+    .btn-secondary {
+      background: rgba(6, 182, 212, 0.15);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.5);
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(6, 182, 212, 0.28);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+    }
+
+    /* Home Screen */
+    .home-hero {
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #d8b4fe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: 3.1rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffffff, #e9d5ff, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: #f472b6;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .info-box {
+      background: rgba(15, 12, 34, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .info-box .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #67e8f9;
+      margin-bottom: 4px;
+    }
+
+    .info-box .lbl {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Instructions Screen */
+    .inst-box {
+      background: rgba(13, 10, 30, 0.85);
+      border-left: 4px solid var(--neon-cyan);
+      border-radius: 12px;
+      padding: 24px 28px;
+      line-height: 1.85;
+      font-size: 1.05rem;
+      margin: 20px 0 28px;
+    }
+
+    .inst-box ol {
+      margin: 12px 0 12px 24px;
+      color: #e2e8f0;
+    }
+
+    .inst-ready {
+      margin-top: 14px;
+      font-weight: 700;
+      color: #f472b6;
+      font-size: 1.15rem;
+    }
+
+    /* Block Intro Screen */
+    .block-intro {
+      text-align: center;
+    }
+
+    .preview-stage {
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 22px auto;
+      background: rgba(10, 8, 24, 0.75);
+      border: 1px dashed rgba(168, 85, 247, 0.4);
+      border-radius: 16px;
+      max-width: 440px;
+    }
+
+    .preview-btn {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: white;
+      font-weight: 800;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.45);
+      letter-spacing: 0.5px;
+    }
+
+    /* Game Screen */
+    .concert-card {
+      padding: 28px 32px;
+    }
+
+    .concert-header {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+    }
+
+    .poster-art {
+      width: 120px;
+      height: 120px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #3b0764, #db2777, #0891b2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      box-shadow: 0 0 24px rgba(219, 39, 119, 0.35);
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .poster-art span:first-child {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      opacity: 0.85;
+    }
+
+    .poster-art strong {
+      font-size: 1.05rem;
+      line-height: 1.2;
+      margin: 4px 0;
+    }
+
+    .concert-meta {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .artist-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #67e8f9;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .concert-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 4px 0 10px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    .availability-pill {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      min-width: 150px;
+    }
+
+    .availability-pill.live {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+    }
+
+    /* HUD Bar (No detailed RT stats during trials) */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .hud-item {
+      background: rgba(12, 10, 28, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+
+    .hud-item .hud-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .hud-item .hud-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    /* Interaction Arena - Fixed Height & Centered so button position never shifts */
+    .interaction-arena {
+      height: 230px;
+      background: rgba(8, 6, 20, 0.82);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 16px;
+    }
+
+    .phase-message {
+      position: absolute;
+      top: 18px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .target-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 120px;
+    }
+
+    /* The Fitts's Law Target Button */
+    #booking-btn {
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: box-shadow 0.08s ease, background 0.08s ease, opacity 0.08s ease;
+    }
+
+    /* Controlled Sizes */
+    #booking-btn.size-large {
+      width: 320px;
+      height: 100px;
+      font-size: 1.25rem;
+    }
+
+    #booking-btn.size-small {
+      width: 140px;
+      height: 50px;
+      font-size: 0.82rem;
+    }
+
+    /* Button States */
+    #booking-btn.state-waiting {
+      background: #1e1b38;
+      color: #64748b;
+      border: 2px solid #334155;
+      box-shadow: none;
+    }
+
+    #booking-btn.state-active {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      border: 2px solid #f9a8d4;
+      box-shadow: 0 0 28px rgba(236, 72, 153, 0.8), 0 0 12px rgba(6, 182, 212, 0.6);
+    }
+
+    #booking-btn.state-disabled {
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    /* Feedback Banner inside Arena */
+    .feedback-overlay {
+      position: absolute;
+      bottom: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .feedback-overlay.show {
+      opacity: 1;
+    }
+
+    .fb-hit {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    .fb-miss {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .fb-false {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .game-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 280px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      transition: width 0.25s ease;
+    }
+
+    /* Results Dashboard */
+    .report-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .report-header h2 {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #67e8f9, #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .session-tag {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: rgba(12, 10, 28, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .stat-card .lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin: 22px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(12, 10, 28, 0.78);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    th {
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      font-weight: 700;
+    }
+
+    td:first-child, th:first-child {
+      text-align: left;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .chart-box {
+      background: rgba(12, 10, 28, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .chart-box h4 {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 200px;
+      display: block;
+    }
+
+    .interpretation-box {
+      margin-top: 22px;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: #cffafe;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .report-actions {
+      margin-top: 26px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-sm">
+<body>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-5 right-5 z-50 bg-gray-800 text-white px-4 py-3 rounded-lg shadow-2xl border border-gray-700 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-2 flex items-center space-x-2">
-        <i class="fa-solid fa-circle-info text-cyan-400"></i>
-        <span id="toastText" class="code-font text-xs">通知訊息</span>
+  <!-- Top Navigation Bar -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">TICKET RUSH</div>
+      <div class="brand-sub">The ultimate ticket reaction challenge</div>
     </div>
+    <div class="status-badge">
+      <span class="status-dot" id="nav-dot"></span>
+      <span id="nav-status">READY TO BOOK</span>
+    </div>
+  </header>
 
-    <!-- Header / Navigation Bar -->
-    <header class="border-b border-gray-800 bg-[#0F131C] px-6 py-3 flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-pink-500 via-cyan-400 to-mint-400 flex items-center justify-center text-slate-950 font-black text-lg">
-                <i class="fa-solid fa-ticket"></i>
-            </div>
-            <div>
-                <h1 class="font-bold text-base text-gray-100 tracking-wide flex items-center gap-2">
-                    一站式演唱會搶票系統
-                    <span class="text-[10px] bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded font-normal code-font">ISO 9241-9 Rigorous Test</span>
-                </h1>
-                <p class="text-xs text-gray-400">費茨法則 (Fitts' Law) 人機互動實驗平台</p>
-            </div>
+  <main>
+    <!-- 1. Home Screen -->
+    <section id="screen-home" class="screen active">
+      <div class="card home-hero">
+        <div class="hero-tag">HCI EXPERIMENT • PVT × FITTS'S LAW</div>
+        <h1 class="hero-title">TICKET RUSH</h1>
+        <p class="hero-subtitle">Can you secure your ticket before everyone else?</p>
+        <p class="hero-desc">
+          Wait for the ticket release signal. When the button becomes available, click as quickly as possible!
+        </p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="val">10 Trials</div>
+            <div class="lbl">Per Condition</div>
+          </div>
+          <div class="info-box">
+            <div class="val">2 Sizes</div>
+            <div class="lbl">Target Conditions</div>
+          </div>
+          <div class="info-box">
+            <div class="val">20 Trials</div>
+            <div class="lbl">Total Challenges</div>
+          </div>
+          <div class="info-box">
+            <div class="val">3–5 Min</div>
+            <div class="lbl">Estimated Playtime</div>
+          </div>
         </div>
 
-        <!-- System Controls & Indicators -->
-        <div class="flex items-center space-x-6">
-            <div class="flex items-center space-x-4 bg-[#161B26] px-4 py-1.5 rounded-lg border border-gray-800">
-                <div class="text-center">
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider">目前階段</div>
-                    <div id="phaseIndicator" class="font-bold code-font text-yellow-400">準備中</div>
-                </div>
-                <div class="w-px h-6 bg-gray-700"></div>
-                <div class="text-center">
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider">Trial 進度</div>
-                    <div id="trialProgress" class="font-bold code-font text-cyan-400">0 / 15</div>
-                </div>
-                <div class="w-px h-6 bg-gray-700"></div>
-                <div class="text-center">
-                    <div class="text-[10px] text-gray-400 uppercase tracking-wider">點擊錯誤率</div>
-                    <div id="errorRateDisplay" class="font-bold code-font text-rose-400">0.0%</div>
-                </div>
-            </div>
+        <button class="btn-primary" id="btn-start-home">START GAME</button>
+      </div>
+    </section>
 
-            <button id="resetBtn" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-md text-xs font-medium border border-gray-700 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-rotate-left"></i> 重置實驗
+    <!-- 2. Instructions Screen -->
+    <section id="screen-instructions" class="screen">
+      <div class="card">
+        <h2 style="font-size: 1.6rem; color: #67e8f9;">遊戲規則說明 / Instructions</h2>
+        <div class="inst-box">
+          <p><strong>歡迎來到 Ticket Rush！</strong></p>
+          <p>你將參與一場模擬演唱會搶票挑戰。</p>
+          <p>每一回合，你需要等待售票訊號出現。當搶票按鈕亮起並變成可點擊狀態時，請立即點擊按鈕。</p>
+          <p style="margin-top: 10px; color: #f472b6; font-weight: 700;">請注意：</p>
+          <ol>
+            <li>在售票訊號出現前，請不要點擊。</li>
+            <li>當按鈕啟動後，盡快點擊。</li>
+            <li>每回合只有一次反應機會。</li>
+            <li>若太晚點擊，將視為未成功搶票。</li>
+            <li>請盡可能保持專注並快速反應。</li>
+          </ol>
+          <p>遊戲將分為兩個不同的 UI 條件，請完成全部回合。</p>
+          <div class="inst-ready">Ready to get your ticket?</div>
+        </div>
+        <div style="text-align: center;">
+          <button class="btn-primary" id="btn-lets-go">LET'S GO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Block Introduction Screen -->
+    <section id="screen-block-intro" class="screen">
+      <div class="card block-intro">
+        <div class="hero-tag" id="intro-badge">BLOCK 1 OF 2</div>
+        <h2 id="intro-title" style="font-size: 1.9rem; margin-bottom: 10px;">ROUND 1: LARGE TARGET</h2>
+        <p id="intro-desc" style="color: #cbd5e1; font-size: 1.05rem;">
+          Your ticket button will be larger and easier to click.
+        </p>
+
+        <div class="preview-stage">
+          <div id="intro-preview-btn" class="preview-btn" style="width: 320px; height: 100px; font-size: 1.2rem;">
+            BUY TICKET NOW!
+          </div>
+        </div>
+
+        <p style="color: #67e8f9; font-weight: 700; margin-bottom: 22px;">Get ready! (10 Trials)</p>
+        <button class="btn-primary" id="btn-start-block">START BLOCK</button>
+      </div>
+    </section>
+
+    <!-- 4. Active Game Screen -->
+    <section id="screen-game" class="screen">
+      <div class="card concert-card">
+        <!-- Concert Poster & Metadata -->
+        <div class="concert-header">
+          <div class="poster-art">
+            <span>WORLD TOUR</span>
+            <strong>NEON DREAMS</strong>
+            <span>2026 LIVE</span>
+          </div>
+          <div class="concert-meta">
+            <div class="artist-badge">NEON DREAMS</div>
+            <div class="concert-title">NEON DREAMS WORLD TOUR</div>
+            <div class="meta-tags">
+              <span class="meta-tag">📍 Taipei Arena</span>
+              <span class="meta-tag">📅 December 20, 2026</span>
+              <span class="meta-tag">🎟️ NT$ 3,800</span>
+            </div>
+          </div>
+          <div class="availability-pill" id="ticket-status-pill">
+            STANDBY
+          </div>
+        </div>
+
+        <!-- Game Progress HUD (No RT stats shown mid-block to avoid bias) -->
+        <div class="hud-bar">
+          <div class="hud-item">
+            <div class="hud-label">TRIAL</div>
+            <div class="hud-value" id="hud-trial">1 / 10</div>
+          </div>
+          <div class="hud-item">
+            <div class="hud-label">SECURED</div>
+            <div class="hud-value" style="color: #34d399;" id="hud-secured">0</div>
+          </div>
+          <div class="hud-item">
+            <div class="hud-label">MISSED</div>
+            <div class="hud-value" style="color: #f87171;" id="hud-missed">0</div>
+          </div>
+          <div class="hud-item">
+            <div class="hud-label">FALSE STARTS</div>
+            <div class="hud-value" style="color: #fbbf24;" id="hud-false">0</div>
+          </div>
+        </div>
+
+        <!-- Interaction Area (Centered Fixed Target Slot) -->
+        <div class="interaction-arena">
+          <div class="phase-message" id="phase-message">Tickets are not available yet...</div>
+
+          <div class="target-slot">
+            <button id="booking-btn" class="size-large state-waiting" type="button">
+              WAITING...
             </button>
-        </div>
-    </header>
+          </div>
 
-    <!-- Main Experiment Canvas Dashboard -->
-    <main class="flex-1 flex flex-col items-center justify-center p-4">
-        
-        <!-- Practice Notice Banner -->
-        <div id="practiceBanner" class="hidden w-[1020px] mb-2 bg-yellow-950/40 border border-yellow-700/60 rounded-lg px-4 py-2 flex items-center justify-between text-yellow-300 text-xs">
-            <span class="flex items-center gap-2">
-                <i class="fa-solid fa-vial"></i> 
-                <b>練習階段（Practice Block）：</b> 目前進行的是練習測試（3 輪），數據不會納入正式統計分析。
-            </span>
-            <span class="code-font bg-yellow-900/80 px-2 py-0.5 rounded text-[11px]">練習中</span>
+          <div class="feedback-overlay" id="feedback-overlay"></div>
         </div>
 
-        <!-- Dashboard Frame (1020px x 610px static canvas) -->
-        <div id="dashboardFrame" class="relative w-[1020px] h-[610px] bg-[#111622] rounded-xl border border-gray-800 shadow-2xl overflow-hidden flex flex-col select-none">
-            
-            <!-- Dashboard UI Header -->
-            <div class="bg-[#181F2E] px-5 py-3 border-b border-gray-800 flex justify-between items-center z-10 pointer-events-none">
-                <div class="flex items-center space-x-3">
-                    <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
-                    <span class="w-3 h-3 rounded-full bg-yellow-500 inline-block"></span>
-                    <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
-                    <span class="text-xs text-gray-400 ml-2 font-mono">TICKET_HUB_STUDIO // Live Booking Dashboard</span>
-                </div>
-                <div class="text-xs text-gray-400 code-font flex gap-4">
-                    <span>STATUS: <span class="text-emerald-400 font-semibold">ONLINE</span></span>
-                    <span>LATENCY: <span class="text-cyan-400 font-semibold">12ms</span></span>
-                </div>
-            </div>
+        <!-- Bottom Section -->
+        <div class="game-footer">
+          <span id="bottom-instruction">等待按鈕亮起後立即點擊搶票（請勿提前點擊）</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <!-- Dashboard Content Layout (3 Zones) -->
-            <div class="flex-1 grid grid-cols-12 gap-4 p-5 relative z-10 pointer-events-none">
-                <!-- Zone 1: Booking Zone -->
-                <div class="col-span-4 bg-[#161D2C]/60 rounded-lg border border-gray-800/80 p-4 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between border-b border-gray-800 pb-2 mb-3">
-                            <span class="text-xs font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-bolt text-rose-400"></i> 1. 搶票區
-                            </span>
-                            <span class="text-[10px] text-gray-400 bg-gray-800 px-1.5 py-0.5 rounded code-font">Zone A</span>
-                        </div>
-                        <p class="text-xs text-gray-400 mb-2">極速點擊鎖定票種與張數。</p>
-                    </div>
-                    <div class="bg-gray-900/50 p-3 rounded border border-gray-800/50 space-y-2">
-                        <div class="h-2 bg-gray-800 rounded w-3/4"></div>
-                        <div class="h-2 bg-gray-800 rounded w-1/2"></div>
-                    </div>
-                </div>
+    <!-- 5. Intermission Screen -->
+    <section id="screen-intermission" class="screen">
+      <div class="card" style="text-align: center;">
+        <div class="hero-tag">INTERMISSION</div>
+        <h2 style="font-size: 2rem; margin-bottom: 18px; color: #34d399;">BLOCK 1 COMPLETED!</h2>
 
-                <!-- Zone 2: Seat Map Zone -->
-                <div class="col-span-5 bg-[#161D2C]/60 rounded-lg border border-gray-800/80 p-4 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between border-b border-gray-800 pb-2 mb-3">
-                            <span class="text-xs font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-chair text-cyan-400"></i> 2. 座位選擇區
-                            </span>
-                            <span class="text-[10px] text-gray-400 bg-gray-800 px-1.5 py-0.5 rounded code-font">Zone B</span>
-                        </div>
-                        <p class="text-xs text-gray-400 mb-2">於視聽網格地圖中點擊指定目標座位。</p>
-                    </div>
-                    <div class="h-44 bg-[#0F1420] rounded border border-gray-800/70 p-3 grid grid-cols-8 gap-2 items-center justify-center opacity-30">
-                        <div class="w-full h-3 bg-gray-700/50 rounded-sm"></div><div class="w-full h-3 bg-gray-700/50 rounded-sm"></div>
-                        <div class="w-full h-3 bg-gray-700/50 rounded-sm"></div><div class="w-full h-3 bg-gray-700/50 rounded-sm"></div>
-                        <div class="w-full h-3 bg-gray-700/50 rounded-sm"></div><div class="w-full h-3 bg-gray-700/50 rounded-sm"></div>
-                        <div class="w-full h-3 bg-gray-700/50 rounded-sm"></div><div class="w-full h-3 bg-gray-700/50 rounded-sm"></div>
-                        <div class="w-full h-3 bg-gray-700/50 rounded-sm"></div><div class="w-full h-3 bg-gray-700/50 rounded-sm"></div>
-                        <div class="w-full h-3 bg-gray-700/50 rounded-sm"></div><div class="w-full h-3 bg-gray-700/50 rounded-sm"></div>
-                    </div>
-                </div>
-
-                <!-- Zone 3: Payment Zone -->
-                <div class="col-span-3 bg-[#161D2C]/60 rounded-lg border border-gray-800/80 p-4 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between border-b border-gray-800 pb-2 mb-3">
-                            <span class="text-xs font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-credit-card text-emerald-400"></i> 3. 付款確認區
-                            </span>
-                            <span class="text-[10px] text-gray-400 bg-gray-800 px-1.5 py-0.5 rounded code-font">Zone C</span>
-                        </div>
-                        <p class="text-xs text-gray-400 mb-2">確認訂購明細並進行結帳驗證。</p>
-                    </div>
-                    <div class="space-y-2 bg-gray-900/50 p-3 rounded border border-gray-800/50">
-                        <div class="flex justify-between text-[11px] text-gray-400">
-                            <span>票價小計</span>
-                            <span class="code-font text-gray-300">$3,800</span>
-                        </div>
-                        <div class="flex justify-between text-[11px] text-gray-400">
-                            <span>手續費</span>
-                            <span class="code-font text-gray-300">$80</span>
-                        </div>
-                        <div class="h-px bg-gray-800"></div>
-                        <div class="h-2 bg-emerald-950 rounded w-full"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Absolute Interactive Layer -->
-            <div id="interactiveLayer" class="absolute inset-0 pointer-events-auto z-20"></div>
-
-            <!-- Overlay Start Prompt Screen -->
-            <div id="welcomeOverlay" class="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-30 flex flex-col items-center justify-center p-8 text-center">
-                <div class="max-w-xl space-y-5">
-                    <div class="inline-flex p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 mb-1">
-                        <i class="fa-solid fa-vial-circle-check text-3xl"></i>
-                    </div>
-                    <h2 class="text-2xl font-bold text-white tracking-wide">演唱會搶票系統 HCI 實驗</h2>
-                    <p class="text-sm text-gray-300 leading-relaxed text-left bg-gray-900/80 p-4 rounded-lg border border-gray-800">
-                        本實驗評估介面點擊目標的運動時間（MT），已套用 <b>Welford 夾角寬度修正</b> 與 <b>預警高亮機制</b> 以確保高度線性擬合。<br><br>
-                        1. 先進行 <span class="text-yellow-400 font-semibold">練習階段</span> 熟悉流程 (3 輪)。<br>
-                        2. 先移動眼球確認預告目標位置，再點擊 <span class="text-yellow-400 font-semibold">START ANCHOR</span> 起始點。<br>
-                        3. 依亮起提示，快速且精準點擊：<br>
-                        &nbsp;&nbsp;&nbsp;• <b>1. 搶票區目標</b> &rarr; <b>2. 座位區目標</b> &rarr; <b>3. 付款區目標</b>。<br>
-                        4. 完成 15 輪正式實驗後可檢視 R² 迴歸圖與下載 CSV 完整資料。
-                    </p>
-
-                    <div class="pt-2 flex justify-center gap-4">
-                        <button id="startExperimentBtn" class="bg-gradient-to-r from-pink-500 via-cyan-500 to-emerald-500 hover:opacity-90 text-slate-950 font-bold px-8 py-3 rounded-lg shadow-lg text-base transition transform active:scale-95 flex items-center gap-2">
-                            <i class="fa-solid fa-play"></i> 開始實驗 (含練習 round)
-                        </button>
-                    </div>
-                </div>
-            </div>
+        <div class="info-grid" style="max-width: 540px; margin: 0 auto 24px;">
+          <div class="info-box">
+            <div class="val" style="color: #34d399;" id="inter-secured">0</div>
+            <div class="lbl">Tickets Secured</div>
+          </div>
+          <div class="info-box">
+            <div class="val" style="color: #f87171;" id="inter-missed">0</div>
+            <div class="lbl">Missed Responses</div>
+          </div>
+          <div class="info-box">
+            <div class="val" style="color: #fbbf24;" id="inter-false">0</div>
+            <div class="lbl">False Starts</div>
+          </div>
         </div>
 
-        <!-- Instruction Status Bar -->
-        <div id="instructionBar" class="w-[1020px] mt-3 bg-[#131924] border border-gray-800 rounded-lg px-5 py-2.5 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
-                <span id="statusText" class="text-xs font-medium text-gray-300">請點擊「開始實驗」以啟動測試</span>
-            </div>
-            <div id="liveMetrics" class="text-xs code-font text-gray-400 flex items-center space-x-4">
-                <span>Distance A: <span id="lastDistanceText" class="text-cyan-400">-</span></span>
-                <span>Width W': <span id="lastWidthText" class="text-pink-400">-</span></span>
-                <span>ID: <span id="lastIDText" class="text-emerald-400">-</span></span>
-            </div>
+        <p style="font-size: 1.15rem; font-weight: 700; color: #f472b6; margin-bottom: 24px;">
+          Next challenge: SMALL TARGET
+        </p>
+
+        <button class="btn-primary" id="btn-continue-block2">CONTINUE</button>
+      </div>
+    </section>
+
+    <!-- 6. Results Dashboard -->
+    <section id="screen-results" class="screen">
+      <div class="card">
+        <div class="report-header">
+          <h2>YOUR TICKET RUSH REPORT</h2>
+          <div class="session-tag" id="report-session-id">Session ID: ---</div>
         </div>
-    </main>
 
-    <!-- Modal: Results & Analytics Summary -->
-    <div id="resultsModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-[#111622] border border-gray-800 w-full max-w-4xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            
-            <div class="bg-[#181F2E] px-6 py-4 border-b border-gray-800 flex justify-between items-center">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-chart-line text-emerald-400 text-lg"></i>
-                    <h3 class="font-bold text-lg text-white">實驗數據分析與費茨法則迴歸 (Fitts' Law Analysis)</h3>
-                </div>
-                <button id="closeModalBtn" class="text-gray-400 hover:text-white transition">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-
-            <div class="p-6 overflow-y-auto space-y-6">
-                <!-- Stat Cards Grid -->
-                <div class="grid grid-cols-4 gap-4">
-                    <div class="bg-[#161D2C] p-4 rounded-lg border border-gray-800">
-                        <div class="text-xs text-gray-400">有效試驗數據</div>
-                        <div id="statTotalTrials" class="text-2xl font-bold code-font text-white mt-1">45</div>
-                        <div class="text-[10px] text-gray-400 mt-1">15 Trials × 3 Steps</div>
-                    </div>
-                    <div class="bg-[#161D2C] p-4 rounded-lg border border-gray-800">
-                        <div class="text-xs text-gray-400">線性迴歸 R² (擬合度)</div>
-                        <div id="statRSquared" class="text-2xl font-bold code-font text-emerald-400 mt-1">0.000</div>
-                        <div id="statRegressionEq" class="text-[10px] text-gray-400 mt-1">MT = a + b × ID</div>
-                    </div>
-                    <div class="bg-[#161D2C] p-4 rounded-lg border border-gray-800">
-                        <div class="text-xs text-gray-400">吞吐量 (Throughput)</div>
-                        <div id="statAvgTP" class="text-2xl font-bold code-font text-cyan-400 mt-1">0.00 <span class="text-xs font-normal">bits/s</span></div>
-                        <div class="text-[10px] text-gray-400 mt-1">Mean Throughput</div>
-                    </div>
-                    <div class="bg-[#161D2C] p-4 rounded-lg border border-gray-800">
-                        <div class="text-xs text-gray-400">總 Miss 次數 / 錯誤率</div>
-                        <div id="statTotalMisses" class="text-2xl font-bold code-font text-rose-400 mt-1">0 <span class="text-xs font-normal">(0%)</span></div>
-                        <div class="text-[10px] text-gray-400 mt-1">Target acquisition error</div>
-                    </div>
-                </div>
-
-                <!-- Regression Chart Container -->
-                <div class="bg-[#161D2C] p-4 rounded-lg border border-gray-800">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-gray-300">ID (bits) vs Movement Time MT (ms) 散佈圖與迴歸線</span>
-                        <span class="text-[11px] text-gray-400 code-font">Model: MT = a + b · ID</span>
-                    </div>
-                    <div class="h-64 w-full">
-                        <canvas id="fittsChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Step Summary Comparisons -->
-                <div class="bg-[#161D2C] p-4 rounded-lg border border-gray-800">
-                    <h4 class="text-xs font-semibold text-gray-300 mb-3">各操作區域 (Steps) 平均表現</h4>
-                    <div class="grid grid-cols-3 gap-4 text-center">
-                        <div class="bg-[#0F1420] p-3 rounded border border-gray-800">
-                            <div class="text-xs font-bold text-rose-400 mb-1">Step 1: 搶票區</div>
-                            <div class="text-xs text-gray-400">Mean ID: <span id="s1MeanID" class="code-font text-gray-200">-</span> bits</div>
-                            <div class="text-xs text-gray-400">Mean MT: <span id="s1MeanMT" class="code-font text-gray-200">-</span> ms</div>
-                            <div class="text-xs text-gray-400">Misses: <span id="s1Misses" class="code-font text-rose-400">-</span></div>
-                        </div>
-                        <div class="bg-[#0F1420] p-3 rounded border border-gray-800">
-                            <div class="text-xs font-bold text-cyan-400 mb-1">Step 2: 選位區</div>
-                            <div class="text-xs text-gray-400">Mean ID: <span id="s2MeanID" class="code-font text-gray-200">-</span> bits</div>
-                            <div class="text-xs text-gray-400">Mean MT: <span id="s2MeanMT" class="code-font text-gray-200">-</span> ms</div>
-                            <div class="text-xs text-gray-400">Misses: <span id="s2Misses" class="code-font text-rose-400">-</span></div>
-                        </div>
-                        <div class="bg-[#0F1420] p-3 rounded border border-gray-800">
-                            <div class="text-xs font-bold text-emerald-400 mb-1">Step 3: 付款區</div>
-                            <div class="text-xs text-gray-400">Mean ID: <span id="s3MeanID" class="code-font text-gray-200">-</span> bits</div>
-                            <div class="text-xs text-gray-400">Mean MT: <span id="s3MeanMT" class="code-font text-gray-200">-</span> ms</div>
-                            <div class="text-xs text-gray-400">Misses: <span id="s3Misses" class="code-font text-rose-400">-</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-[#181F2E] px-6 py-4 border-t border-gray-800 flex justify-between items-center">
-                <button id="copyJsonBtn" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-lg text-xs font-semibold transition border border-gray-700 flex items-center gap-1.5">
-                    <i class="fa-regular fa-copy"></i> 複製 CSV 數據
-                </button>
-                <div class="flex space-x-3">
-                    <button id="restartTestBtn" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-4 py-2 rounded-lg text-xs font-semibold transition border border-gray-700">
-                        重新測試
-                    </button>
-                    <button id="downloadCsvBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-lg">
-                        <i class="fa-solid fa-file-csv"></i> 下載完整 CSV 數據
-                    </button>
-                </div>
-            </div>
+        <!-- Overall Statistics -->
+        <div class="summary-cards">
+          <div class="stat-card">
+            <div class="num" id="res-total">20</div>
+            <div class="lbl">Total Trials</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color: #34d399;" id="res-secured">0</div>
+            <div class="lbl">Tickets Secured</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color: #f87171;" id="res-missed">0</div>
+            <div class="lbl">Missed Responses</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color: #fbbf24;" id="res-false">0</div>
+            <div class="lbl">False Starts</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color: #67e8f9;" id="res-acc">0%</div>
+            <div class="lbl">Overall Accuracy</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color: #e879f9;" id="res-avg-rt">-- ms</div>
+            <div class="lbl">Overall Avg RT</div>
+          </div>
         </div>
-    </div>
 
-    <!-- Application Script -->
-    <script>
-        // --- 1. Global State ---
-        const TOTAL_PRACTICE_TRIALS = 3;
-        const TOTAL_FORMAL_TRIALS = 15;
+        <!-- Condition Comparison Table (Fitts's Law) -->
+        <div class="section-title">📊 Condition Comparison (Large Target vs. Small Target)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Large Target (320 × 100 px)</th>
+              <th>Small Target (140 × 50 px)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Average Reaction Time</td>
+              <td id="cmp-rt-large">--</td>
+              <td id="cmp-rt-small">--</td>
+            </tr>
+            <tr>
+              <td>Successful Responses</td>
+              <td id="cmp-hit-large">--</td>
+              <td id="cmp-hit-small">--</td>
+            </tr>
+            <tr>
+              <td>Misses</td>
+              <td id="cmp-miss-large">--</td>
+              <td id="cmp-miss-small">--</td>
+            </tr>
+            <tr>
+              <td>False Starts</td>
+              <td id="cmp-fs-large">--</td>
+              <td id="cmp-fs-small">--</td>
+            </tr>
+            <tr>
+              <td>Accuracy</td>
+              <td id="cmp-acc-large">--</td>
+              <td id="cmp-acc-small">--</td>
+            </tr>
+          </tbody>
+        </table>
 
-        let experimentPhase = 'IDLE'; // 'IDLE', 'PRACTICE', 'FORMAL', 'FINISHED'
-        let currentTrialIndex = 0;
-        let currentStep = 0; // 0: Start Anchor, 1: Booking, 2: Seat, 3: Payment
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h4>Average Reaction Time by Condition (ms)</h4>
+            <canvas id="chart-bar" width="380" height="210"></canvas>
+          </div>
+          <div class="chart-box">
+            <h4>Trial-by-Trial Reaction Time (ms)</h4>
+            <canvas id="chart-line" width="380" height="210"></canvas>
+          </div>
+        </div>
 
-        let lastClickX = 0;
-        let lastClickY = 0;
-        let stepStartTime = 0;
-        let stepMisses = 0;
+        <!-- Standard 7 PVT Metrics Table (for HCI Assignment 3 Rubric) -->
+        <div class="section-title">🧠 Standard 7 PVT Vigilance Metrics (Overall Session)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>PVT Metric</th>
+              <th>Value</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="pvt-7-tbody"></tbody>
+        </table>
 
-        let totalClicks = 0;
-        let totalMisses = 0;
+        <!-- Automated Neutral Interpretation -->
+        <div class="interpretation-box" id="report-interpretation"></div>
 
-        let practiceData = [];
-        let formalData = []; 
-        let trialConfigs = [];
+        <!-- Export & Restart Controls -->
+        <div class="report-actions">
+          <button class="btn-secondary" id="btn-download-csv">DOWNLOAD DATA (CSV)</button>
+          <button class="btn-primary" id="btn-play-again">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        let chartInstance = null;
+  <script>
+    (() => {
+      // ==========================================
+      // Configurable Experiment Parameters
+      // ==========================================
+      const CONFIG = {
+        trialsPerBlock: 10,
+        minWaitMs: 2000,       // 2 seconds minimum ISI
+        maxWaitMs: 7000,       // 7 seconds maximum ISI
+        responseWindowMs: 2000,// 2 seconds max window before Miss
+        feedbackDurationMs: 1100,
+        conditions: [
+          {
+            blockNumber: 1,
+            id: "Large Target",
+            title: "ROUND 1: LARGE TARGET",
+            desc: "Your ticket button will be larger and easier to click.",
+            width: 320,
+            height: 100,
+            cssClass: "size-large"
+          },
+          {
+            blockNumber: 2,
+            id: "Small Target",
+            title: "ROUND 2: SMALL TARGET",
+            desc: "Your ticket button will be smaller and require higher precision.",
+            width: 140,
+            height: 50,
+            cssClass: "size-small"
+          }
+        ]
+      };
 
-        // --- Web Audio API ---
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
+      // ==========================================
+      // Game & Experiment State
+      // ==========================================
+      let state = {};
 
-        function playSound(freq, type, duration) {
-            try {
-                if (!audioCtx) audioCtx = new AudioCtx();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type || 'sine';
-                osc.frequency.value = freq;
-                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
+      function generateSessionId() {
+        const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const ts = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        return `TR-${ts}-${rand}`;
+      }
+
+      function resetState() {
+        clearAllTimers();
+        state = {
+          sessionId: generateSessionId(),
+          currentBlockIdx: 0,
+          currentTrialInBlock: 0,
+          phase: "IDLE", // IDLE | WAITING | STIMULUS | FEEDBACK
+          waitDurationMs: 0,
+          stimulusOnsetTime: 0,
+          falseStartsInCurrentTrial: 0,
+          waitTimerId: null,
+          missTimerId: null,
+          feedbackTimerId: null,
+          trialLogs: [],       // All completed trial records (20 total)
+          eventLogs: []        // Detailed event log including every False Start
+        };
+      }
+
+      function clearAllTimers() {
+        if (state.waitTimerId) clearTimeout(state.waitTimerId);
+        if (state.missTimerId) clearTimeout(state.missTimerId);
+        if (state.feedbackTimerId) clearTimeout(state.feedbackTimerId);
+        state.waitTimerId = null;
+        state.missTimerId = null;
+        state.feedbackTimerId = null;
+      }
+
+      // ==========================================
+      // DOM References
+      // ==========================================
+      const screens = {
+        home: document.getElementById("screen-home"),
+        instructions: document.getElementById("screen-instructions"),
+        blockIntro: document.getElementById("screen-block-intro"),
+        game: document.getElementById("screen-game"),
+        intermission: document.getElementById("screen-intermission"),
+        results: document.getElementById("screen-results")
+      };
+
+      const navStatus = document.getElementById("nav-status");
+      const navDot = document.getElementById("nav-dot");
+      const bookingBtn = document.getElementById("booking-btn");
+      const phaseMessage = document.getElementById("phase-message");
+      const feedbackOverlay = document.getElementById("feedback-overlay");
+      const ticketStatusPill = document.getElementById("ticket-status-pill");
+
+      function showScreen(screenKey, statusText, dotColor = "#06b6d4") {
+        Object.values(screens).forEach(s => s.classList.remove("active"));
+        screens[screenKey].classList.add("active");
+        navStatus.textContent = statusText;
+        navDot.style.background = dotColor;
+        navDot.style.boxShadow = `0 0 8px ${dotColor}`;
+      }
+
+      // ==========================================
+      // Block & Trial Lifecycle
+      // ==========================================
+      function prepareBlockIntro(blockIdx) {
+        state.currentBlockIdx = blockIdx;
+        state.currentTrialInBlock = 0;
+        const cond = CONFIG.conditions[blockIdx];
+
+        document.getElementById("intro-badge").textContent = `BLOCK ${cond.blockNumber} OF 2`;
+        document.getElementById("intro-title").textContent = cond.title;
+        document.getElementById("intro-desc").textContent = cond.desc;
+
+        const previewBtn = document.getElementById("intro-preview-btn");
+        previewBtn.style.width = `${cond.width}px`;
+        previewBtn.style.height = `${cond.height}px`;
+        previewBtn.style.fontSize = cond.width > 200 ? "1.2rem" : "0.82rem";
+
+        showScreen("blockIntro", `BLOCK ${cond.blockNumber}: ${cond.id.toUpperCase()}`, "#a855f7");
+      }
+
+      function startBlock() {
+        const cond = CONFIG.conditions[state.currentBlockIdx];
+        bookingBtn.className = `${cond.cssClass} state-waiting`;
+        showScreen("game", `PLAYING • ${cond.id.toUpperCase()}`, "#ec4899");
+        startNextTrial();
+      }
+
+      function updateHUD() {
+        const cond = CONFIG.conditions[state.currentBlockIdx];
+        const blockTrials = state.trialLogs.filter(t => t.blockNumber === cond.blockNumber);
+        const secured = blockTrials.filter(t => t.status === "Hit").length;
+        const missed = blockTrials.filter(t => t.status === "Miss").length;
+        const blockFalseStarts = state.eventLogs.filter(
+          e => e.blockNumber === cond.blockNumber && e.status === "False Start"
+        ).length;
+
+        const displayTrialNum = Math.min(state.currentTrialInBlock + 1, CONFIG.trialsPerBlock);
+        document.getElementById("hud-trial").textContent = `${displayTrialNum} / ${CONFIG.trialsPerBlock}`;
+        document.getElementById("hud-secured").textContent = secured;
+        document.getElementById("hud-missed").textContent = missed;
+        document.getElementById("hud-false").textContent = blockFalseStarts;
+
+        const totalCompleted = state.trialLogs.length;
+        const totalAll = CONFIG.trialsPerBlock * CONFIG.conditions.length;
+        document.getElementById("progress-fill").style.width = `${(totalCompleted / totalAll) * 100}%`;
+      }
+
+      function startNextTrial() {
+        clearAllTimers();
+        if (state.currentTrialInBlock >= CONFIG.trialsPerBlock) {
+          finishBlock();
+          return;
         }
 
-        // --- 2. Welford Approach Angle Effective Width Correction ---
-        function getEffectiveWidthForAngle(startX, startY, targetX, targetY, targetW, targetH) {
-            if (targetW === targetH) return targetW; // Circle target
-            const dx = Math.abs(targetX - startX);
-            const dy = Math.abs(targetY - startY);
-            const theta = Math.atan2(dy, dx);
-            const wProjected = (targetW * targetH) / (targetW * Math.sin(theta) + targetH * Math.cos(theta));
-            return wProjected;
+        const cond = CONFIG.conditions[state.currentBlockIdx];
+        state.phase = "WAITING";
+        state.falseStartsInCurrentTrial = 0;
+        state.stimulusOnsetTime = 0;
+
+        // Random unpredictable interval between 2000ms and 7000ms
+        state.waitDurationMs = Math.floor(
+          CONFIG.minWaitMs + Math.random() * (CONFIG.maxWaitMs - CONFIG.minWaitMs)
+        );
+
+        // Reset UI to Waiting state
+        updateHUD();
+        hideFeedback();
+        phaseMessage.textContent = "Tickets are not available yet...";
+        phaseMessage.style.color = "#cbd5e1";
+
+        ticketStatusPill.textContent = "WAITING FOR RELEASE";
+        ticketStatusPill.classList.remove("live");
+
+        bookingBtn.className = `${cond.cssClass} state-waiting`;
+        bookingBtn.textContent = "WAITING...";
+
+        // Schedule Stimulus Onset
+        state.waitTimerId = setTimeout(triggerStimulus, state.waitDurationMs);
+      }
+
+      function triggerStimulus() {
+        if (state.phase !== "WAITING") return;
+        const cond = CONFIG.conditions[state.currentBlockIdx];
+
+        state.phase = "STIMULUS";
+        bookingBtn.className = `${cond.cssClass} state-active`;
+        bookingBtn.textContent = "BUY TICKET NOW!";
+
+        // Record onset timestamp immediately as stimulus becomes active
+        state.stimulusOnsetTime = performance.now();
+
+        phaseMessage.textContent = "TICKETS LIVE! CLICK NOW!";
+        phaseMessage.style.color = "#34d399";
+        ticketStatusPill.textContent = "ON SALE NOW!";
+        ticketStatusPill.classList.add("live");
+
+        // Schedule Miss timeout (2 seconds)
+        state.missTimerId = setTimeout(handleMiss, CONFIG.responseWindowMs);
+      }
+
+      function handleButtonClick(e) {
+        e.preventDefault();
+        // Capture click timestamp immediately
+        const clickTimestamp = performance.now();
+
+        if (state.phase === "WAITING") {
+          handleFalseStart(clickTimestamp);
+          return;
         }
 
-        // Fisher-Yates Shuffle
-        function shuffleArray(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
+        if (state.phase === "STIMULUS") {
+          handleHit(clickTimestamp);
+          return;
+        }
+        // Ignore clicks during FEEDBACK or IDLE phases
+      }
+
+      function handleFalseStart(clickTimestamp) {
+        const cond = CONFIG.conditions[state.currentBlockIdx];
+        state.falseStartsInCurrentTrial += 1;
+
+        // Log false start event separately without stopping the waiting timer
+        state.eventLogs.push({
+          sessionId: state.sessionId,
+          blockNumber: cond.blockNumber,
+          condition: cond.id,
+          trialNumber: state.currentTrialInBlock + 1,
+          waitIntervalMs: state.waitDurationMs,
+          stimulusOnset: null,
+          responseTimestamp: Number(clickTimestamp.toFixed(2)),
+          reactionTimeMs: null,
+          status: "False Start",
+          targetWidth: cond.width,
+          targetHeight: cond.height
+        });
+
+        updateHUD();
+        showFeedback("Too Early! Wait for the signal.", "fb-false");
+      }
+
+      function handleHit(clickTimestamp) {
+        clearTimeout(state.missTimerId);
+        state.phase = "FEEDBACK";
+
+        const cond = CONFIG.conditions[state.currentBlockIdx];
+        const rtMs = Math.round(clickTimestamp - state.stimulusOnsetTime);
+
+        state.trialLogs.push({
+          sessionId: state.sessionId,
+          blockNumber: cond.blockNumber,
+          condition: cond.id,
+          trialNumber: state.currentTrialInBlock + 1,
+          waitIntervalMs: state.waitDurationMs,
+          stimulusOnset: Number(state.stimulusOnsetTime.toFixed(2)),
+          responseTimestamp: Number(clickTimestamp.toFixed(2)),
+          reactionTimeMs: rtMs,
+          status: "Hit",
+          falseStartsBeforeHit: state.falseStartsInCurrentTrial,
+          targetWidth: cond.width,
+          targetHeight: cond.height
+        });
+
+        bookingBtn.className = `${cond.cssClass} state-waiting state-disabled`;
+        bookingBtn.textContent = "SECURED!";
+        phaseMessage.textContent = "Ticket Secured!";
+        phaseMessage.style.color = "#34d399";
+        showFeedback(`Ticket Secured! Your reaction time: ${rtMs} ms`, "fb-hit");
+
+        state.currentTrialInBlock += 1;
+        updateHUD();
+
+        state.feedbackTimerId = setTimeout(startNextTrial, CONFIG.feedbackDurationMs);
+      }
+
+      function handleMiss() {
+        if (state.phase !== "STIMULUS") return;
+        state.phase = "FEEDBACK";
+
+        const cond = CONFIG.conditions[state.currentBlockIdx];
+
+        state.trialLogs.push({
+          sessionId: state.sessionId,
+          blockNumber: cond.blockNumber,
+          condition: cond.id,
+          trialNumber: state.currentTrialInBlock + 1,
+          waitIntervalMs: state.waitDurationMs,
+          stimulusOnset: Number(state.stimulusOnsetTime.toFixed(2)),
+          responseTimestamp: null,
+          reactionTimeMs: null,
+          status: "Miss",
+          falseStartsBeforeHit: state.falseStartsInCurrentTrial,
+          targetWidth: cond.width,
+          targetHeight: cond.height
+        });
+
+        bookingBtn.className = `${cond.cssClass} state-waiting state-disabled`;
+        bookingBtn.textContent = "SOLD OUT";
+        phaseMessage.textContent = "Ticket sold out!";
+        phaseMessage.style.color = "#f87171";
+        showFeedback("Sold Out! Stay focused for the next round.", "fb-miss");
+
+        state.currentTrialInBlock += 1;
+        updateHUD();
+
+        state.feedbackTimerId = setTimeout(startNextTrial, CONFIG.feedbackDurationMs);
+      }
+
+      function showFeedback(text, cssClass) {
+        feedbackOverlay.textContent = text;
+        feedbackOverlay.className = `feedback-overlay show ${cssClass}`;
+      }
+
+      function hideFeedback() {
+        feedbackOverlay.className = "feedback-overlay";
+        feedbackOverlay.textContent = "";
+      }
+
+      function finishBlock() {
+        state.phase = "IDLE";
+        if (state.currentBlockIdx === 0) {
+          // Show Intermission after Block 1
+          const b1Trials = state.trialLogs.filter(t => t.blockNumber === 1);
+          const b1False = state.eventLogs.filter(e => e.blockNumber === 1 && e.status === "False Start").length;
+
+          document.getElementById("inter-secured").textContent = b1Trials.filter(t => t.status === "Hit").length;
+          document.getElementById("inter-missed").textContent = b1Trials.filter(t => t.status === "Miss").length;
+          document.getElementById("inter-false").textContent = b1False;
+
+          showScreen("intermission", "BLOCK 1 COMPLETED", "#10b981");
+        } else {
+          // All 20 trials finished -> Render Results
+          renderResultsDashboard();
+          showScreen("results", "REPORT GENERATED", "#06b6d4");
+        }
+      }
+
+      // ==========================================
+      // Statistics, Charts & Reporting
+      // ==========================================
+      function calcConditionStats(conditionName) {
+        const trials = state.trialLogs.filter(t => t.condition === conditionName);
+        const hits = trials.filter(t => t.status === "Hit" && typeof t.reactionTimeMs === "number");
+        const misses = trials.filter(t => t.status === "Miss").length;
+        const falseStarts = state.eventLogs.filter(
+          e => e.condition === conditionName && e.status === "False Start"
+        ).length;
+
+        const validRTs = hits.map(h => h.reactionTimeMs);
+        const avgRT = validRTs.length > 0
+          ? Math.round(validRTs.reduce((a, b) => a + b, 0) / validRTs.length)
+          : null;
+        const accuracy = trials.length > 0
+          ? ((hits.length / trials.length) * 100).toFixed(1) + "%"
+          : "0.0%";
+
+        return {
+          total: trials.length,
+          hitsCount: hits.length,
+          missesCount: misses,
+          falseStartsCount: falseStarts,
+          validRTs,
+          avgRT,
+          accuracy
+        };
+      }
+
+      function renderResultsDashboard() {
+        document.getElementById("report-session-id").textContent = `Session ID: ${state.sessionId}`;
+
+        const largeStats = calcConditionStats("Large Target");
+        const smallStats = calcConditionStats("Small Target");
+
+        const allHits = state.trialLogs.filter(t => t.status === "Hit" && typeof t.reactionTimeMs === "number");
+        const allValidRTs = allHits.map(h => h.reactionTimeMs);
+        const totalMisses = state.trialLogs.filter(t => t.status === "Miss").length;
+        const totalFalseStarts = state.eventLogs.filter(e => e.status === "False Start").length;
+
+        const overallAvgRT = allValidRTs.length > 0
+          ? Math.round(allValidRTs.reduce((a, b) => a + b, 0) / allValidRTs.length) + " ms"
+          : "N/A";
+        const overallAcc = ((allHits.length / state.trialLogs.length) * 100).toFixed(1) + "%";
+
+        document.getElementById("res-total").textContent = state.trialLogs.length;
+        document.getElementById("res-secured").textContent = allHits.length;
+        document.getElementById("res-missed").textContent = totalMisses;
+        document.getElementById("res-false").textContent = totalFalseStarts;
+        document.getElementById("res-acc").textContent = overallAcc;
+        document.getElementById("res-avg-rt").textContent = overallAvgRT;
+
+        // Populate Fitts's Law Comparison Table
+        document.getElementById("cmp-rt-large").textContent = largeStats.avgRT !== null ? `${largeStats.avgRT} ms` : "Insufficient data";
+        document.getElementById("cmp-rt-small").textContent = smallStats.avgRT !== null ? `${smallStats.avgRT} ms` : "Insufficient data";
+        document.getElementById("cmp-hit-large").textContent = `${largeStats.hitsCount} / ${largeStats.total}`;
+        document.getElementById("cmp-hit-small").textContent = `${smallStats.hitsCount} / ${smallStats.total}`;
+        document.getElementById("cmp-miss-large").textContent = largeStats.missesCount;
+        document.getElementById("cmp-miss-small").textContent = smallStats.missesCount;
+        document.getElementById("cmp-fs-large").textContent = largeStats.falseStartsCount;
+        document.getElementById("cmp-fs-small").textContent = smallStats.falseStartsCount;
+        document.getElementById("cmp-acc-large").textContent = largeStats.accuracy;
+        document.getElementById("cmp-acc-small").textContent = smallStats.accuracy;
+
+        // Populate 7 Standard PVT Metrics
+        render7PVTMetrics(allValidRTs, totalMisses, totalFalseStarts);
+
+        // Draw Visual Charts
+        drawBarChart(largeStats.avgRT, smallStats.avgRT);
+        drawLineChart();
+
+        // Neutral Automated Interpretation
+        const interpBox = document.getElementById("report-interpretation");
+        if (largeStats.avgRT === null || smallStats.avgRT === null) {
+          interpBox.textContent = "Interpretation: Insufficient valid reaction-time trials in one or both conditions to compare average response speed.";
+        } else {
+          const diff = smallStats.avgRT - largeStats.avgRT;
+          if (Math.abs(diff) <= 15) {
+            interpBox.textContent = `Interpretation: Your average reaction time was similar across the two target-size conditions (Large Target: ${largeStats.avgRT} ms vs. Small Target: ${smallStats.avgRT} ms).`;
+          } else if (diff > 15) {
+            interpBox.textContent = `Interpretation: Your average reaction time was faster in the Large Target condition (${largeStats.avgRT} ms) compared to the Small Target condition (${smallStats.avgRT} ms), showing a ${diff} ms difference across interface sizes.`;
+          } else {
+            interpBox.textContent = `Interpretation: Your average reaction time was faster in the Small Target condition (${smallStats.avgRT} ms) compared to the Large Target condition (${largeStats.avgRT} ms), showing a ${Math.abs(diff)} ms difference across interface sizes.`;
+          }
+        }
+      }
+
+      function render7PVTMetrics(validRTs, totalMisses, totalFalseStarts) {
+        const tbody = document.getElementById("pvt-7-tbody");
+        tbody.innerHTML = "";
+
+        if (validRTs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8;">No valid reaction times recorded.</td></tr>`;
+          return;
         }
 
-        // --- 3. Factorial Controlled Target Generator (Wide ID Range: 1.4 ~ 5.2 bits) ---
-        function generateControlledConfigs(numTrials) {
-            const s1_presets = [
-                { w: 140, h: 48, y: 320, x: 50 },  // Low ID
-                { w: 90,  h: 48, y: 200, x: 120 }, // Mid ID
-                { w: 120, h: 48, y: 450, x: 60 },  // Mid ID
-                { w: 55,  h: 48, y: 380, x: 200 }, // High ID
-                { w: 70,  h: 48, y: 260, x: 100 }  // Mid-High ID
-            ];
+        const sorted = [...validRTs].sort((a, b) => a - b);
+        const n = sorted.length;
+        const k10 = Math.max(1, Math.ceil(n * 0.1));
 
-            const s2_presets = [
-                { w: 36, h: 36, y: 300, x: 380 }, // Low ID
-                { w: 22, h: 22, y: 220, x: 480 }, // Mid ID
-                { w: 14, h: 14, y: 420, x: 650 }, // High ID
-                { w: 28, h: 28, y: 180, x: 520 }, // Mid ID
-                { w: 12, h: 12, y: 360, x: 660 }  // Very High ID
-            ];
+        const meanRT = (validRTs.reduce((a, b) => a + b, 0) / n).toFixed(1) + " ms";
+        const medianRT = (n % 2 === 1
+          ? sorted[Math.floor(n / 2)]
+          : (sorted[n / 2 - 1] + sorted[n / 2]) / 2
+        ).toFixed(1) + " ms";
+        const fastest10 = (sorted.slice(0, k10).reduce((a, b) => a + b, 0) / k10).toFixed(1) + " ms";
+        const slowest10 = (sorted.slice(-k10).reduce((a, b) => a + b, 0) / k10).toFixed(1) + " ms";
+        const meanSpeed = (validRTs.reduce((acc, rt) => acc + (1000 / rt), 0) / n).toFixed(3) + " s⁻¹";
+        const lapses = validRTs.filter(rt => rt >= 500).length + totalMisses;
+        const falseStarts = totalFalseStarts + validRTs.filter(rt => rt < 100).length;
 
-            const s3_presets = [
-                { w: 100, h: 42, y: 350, x: 770 }, // Low ID
-                { w: 60,  h: 42, y: 220, x: 820 }, // Mid ID
-                { w: 40,  h: 42, y: 480, x: 910 }, // High ID
-                { w: 80,  h: 42, y: 280, x: 800 }, // Mid ID
-                { w: 32,  h: 42, y: 400, x: 930 }  // Very High ID
-            ];
+        const rows = [
+          ["1. Mean RT", meanRT, "Average reaction time across valid responses"],
+          ["2. Median RT", medianRT, "50th percentile reaction time (resistant to outliers)"],
+          ["3. Fastest 10% RT", fastest10, "Peak psychomotor response speed"],
+          ["4. Slowest 10% RT", slowest10, "Fatigue / attentional dip indicator"],
+          ["5. Mean Response Speed (1/RT)", meanSpeed, "Reciprocal reaction time per second"],
+          ["6. Lapses (RT ≥ 500 ms or Miss)", lapses, "Attentional lapses exceeding 500 ms threshold"],
+          ["7. False Starts (Premature / RT < 100 ms)", falseStarts, "Impulsive responses prior to or <100 ms after cue"]
+        ];
 
-            const baseConfigs = [];
-            for (let i = 0; i < numTrials; i++) {
-                const anchor = { x: 490, y: 530, w: 90, h: 42 };
-                const s1 = s1_presets[i % s1_presets.length];
-                const s2 = s2_presets[(i + 1) % s2_presets.length];
-                const s3 = s3_presets[(i + 2) % s3_presets.length];
+        rows.forEach(([metric, val, desc]) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${metric}</strong></td><td style="color:#67e8f9; font-weight:700;">${val}</td><td style="text-align:left; color:#94a3b8;">${desc}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
 
-                baseConfigs.push({
-                    anchor: anchor,
-                    step1: { x: s1.x, y: s1.y, w: s1.w, h: s1.h },
-                    step2: { x: s2.x, y: s2.y, w: s2.w, h: s2.h },
-                    step3: { x: s3.x, y: s3.y, w: s3.w, h: s3.h }
-                });
-            }
+      function drawBarChart(largeAvg, smallAvg) {
+        const canvas = document.getElementById("chart-bar");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            shuffleArray(baseConfigs);
-            return baseConfigs;
+        const pad = { top: 28, right: 24, bottom: 38, left: 48 };
+        const w = canvas.width - pad.left - pad.right;
+        const h = canvas.height - pad.top - pad.bottom;
+
+        const maxVal = Math.max(600, (largeAvg || 0) * 1.25, (smallAvg || 0) * 1.25);
+
+        // Grid & Y-axis
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "right";
+
+        for (let i = 0; i <= 4; i++) {
+          const val = Math.round((maxVal / 4) * i);
+          const y = pad.top + h - (h * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + w, y);
+          ctx.stroke();
+          ctx.fillText(val, pad.left - 8, y + 4);
         }
 
-        // --- DOM Elements ---
-        const interactiveLayer = document.getElementById('interactiveLayer');
-        const welcomeOverlay = document.getElementById('welcomeOverlay');
-        const practiceBanner = document.getElementById('practiceBanner');
-        const resultsModal = document.getElementById('resultsModal');
-        const phaseIndicator = document.getElementById('phaseIndicator');
-        const trialProgress = document.getElementById('trialProgress');
-        const errorRateDisplay = document.getElementById('errorRateDisplay');
-        const statusText = document.getElementById('statusText');
-        const statusDot = document.getElementById('statusDot');
+        const bars = [
+          { label: "Large Target", value: largeAvg, color: "#06b6d4" },
+          { label: "Small Target", value: smallAvg, color: "#ec4899" }
+        ];
 
-        // --- UI & Toast Notifications ---
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastText').textContent = message;
-            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
-            }, 2200);
+        const barWidth = 68;
+        bars.forEach((b, idx) => {
+          const centerX = pad.left + (w * (idx + 0.5)) / 2;
+          const x = centerX - barWidth / 2;
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.textAlign = "center";
+          ctx.font = "12px sans-serif";
+          ctx.fillText(b.label, centerX, canvas.height - 12);
+
+          if (b.value !== null) {
+            const barH = (b.value / maxVal) * h;
+            const y = pad.top + h - barH;
+            ctx.fillStyle = b.color;
+            ctx.fillRect(x, y, barWidth, barH);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 12px sans-serif";
+            ctx.fillText(`${b.value} ms`, centerX, y - 8);
+          } else {
+            ctx.fillStyle = "#64748b";
+            ctx.fillText("N/A", centerX, pad.top + h / 2);
+          }
+        });
+      }
+
+      function drawLineChart() {
+        const canvas = document.getElementById("chart-line");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const pad = { top: 24, right: 20, bottom: 38, left: 48 };
+        const w = canvas.width - pad.left - pad.right;
+        const h = canvas.height - pad.top - pad.bottom;
+
+        const validRTs = state.trialLogs
+          .map(t => t.reactionTimeMs)
+          .filter(v => typeof v === "number");
+        const maxVal = Math.max(600, ...(validRTs.length ? validRTs.map(v => v * 1.15) : [600]));
+
+        // Gridlines
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "right";
+
+        for (let i = 0; i <= 4; i++) {
+          const val = Math.round((maxVal / 4) * i);
+          const y = pad.top + h - (h * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + w, y);
+          ctx.stroke();
+          ctx.fillText(val, pad.left - 8, y + 4);
         }
 
-        function updateProgressUI() {
-            const total = experimentPhase === 'PRACTICE' ? TOTAL_PRACTICE_TRIALS : TOTAL_FORMAL_TRIALS;
-            const current = currentTrialIndex + 1;
-            trialProgress.textContent = `${Math.min(current, total)} / ${total}`;
-            
-            const errRate = totalClicks > 0 ? ((totalMisses / totalClicks) * 100).toFixed(1) : "0.0";
-            errorRateDisplay.textContent = `${errRate}%`;
+        // Divider between Block 1 (Trials 1-10) & Block 2 (Trials 11-20)
+        const midX = pad.left + w * (9.5 / 19);
+        ctx.strokeStyle = "rgba(168, 85, 247, 0.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(midX, pad.top);
+        ctx.lineTo(midX, pad.top + h);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-            if (experimentPhase === 'PRACTICE') {
-                phaseIndicator.textContent = "練習階段";
-                phaseIndicator.className = "font-bold code-font text-yellow-400";
-            } else if (experimentPhase === 'FORMAL') {
-                phaseIndicator.textContent = "正式實驗";
-                phaseIndicator.className = "font-bold code-font text-emerald-400";
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "center";
+        ctx.fillText("Block 1 (Large)", pad.left + w * 0.24, canvas.height - 12);
+        ctx.fillText("Block 2 (Small)", pad.left + w * 0.76, canvas.height - 12);
+
+        // Plot points
+        ctx.strokeStyle = "#a855f7";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let started = false;
+
+        state.trialLogs.forEach((t, idx) => {
+          const x = pad.left + (w * idx) / 19;
+          if (typeof t.reactionTimeMs === "number") {
+            const y = pad.top + h - (t.reactionTimeMs / maxVal) * h;
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
             } else {
-                phaseIndicator.textContent = "未開始";
-                phaseIndicator.className = "font-bold code-font text-gray-400";
+              ctx.lineTo(x, y);
             }
-        }
+          } else {
+            started = false;
+          }
+        });
+        ctx.stroke();
 
-        // --- Miss Click Event Handler ---
-        function handleMissClick(e) {
-            e.stopPropagation();
-            if (currentStep === 0) return; // Don't count miss on Start Anchor
+        state.trialLogs.forEach((t, idx) => {
+          const x = pad.left + (w * idx) / 19;
+          if (typeof t.reactionTimeMs === "number") {
+            const y = pad.top + h - (t.reactionTimeMs / maxVal) * h;
+            ctx.fillStyle = t.blockNumber === 1 ? "#06b6d4" : "#ec4899";
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
 
-            totalClicks++;
-            totalMisses++;
-            stepMisses++;
-            playSound(180, 'sawtooth', 0.12);
-            updateProgressUI();
+      // ==========================================
+      // CSV Data Export (Excel Compatible)
+      // ==========================================
+      function downloadCSV() {
+        const headers = [
+          "Session_ID",
+          "Block_Number",
+          "Condition",
+          "Trial_Number",
+          "Random_Wait_Interval_ms",
+          "Stimulus_Onset_Timestamp_ms",
+          "Response_Timestamp_ms",
+          "Reaction_Time_ms",
+          "Response_Status",
+          "False_Starts_In_Trial",
+          "Target_Width_px",
+          "Target_Height_px"
+        ];
 
-            // Create Visual Miss Ripple
-            const frameRect = document.getElementById('dashboardFrame').getBoundingClientRect();
-            const missX = e.clientX - frameRect.left;
-            const missY = e.clientY - frameRect.top;
+        const rows = state.trialLogs.map(t => [
+          t.sessionId,
+          t.blockNumber,
+          t.condition,
+          t.trialNumber,
+          t.waitIntervalMs,
+          t.stimulusOnset !== null ? t.stimulusOnset : "",
+          t.responseTimestamp !== null ? t.responseTimestamp : "",
+          t.reactionTimeMs !== null ? t.reactionTimeMs : "",
+          t.status,
+          t.falseStartsBeforeHit,
+          t.targetWidth,
+          t.targetHeight
+        ]);
 
-            const missDot = document.createElement('div');
-            missDot.className = 'absolute w-4 h-4 rounded-full bg-rose-500/80 border border-white pointer-events-none transform -translate-x-1/2 -translate-y-1/2 z-40 animate-ping';
-            missDot.style.left = `${missX}px`;
-            missDot.style.top = `${missY}px`;
-            interactiveLayer.appendChild(missDot);
-
-            setTimeout(() => missDot.remove(), 400);
-        }
-
-        // --- Target Hit Event Handler ---
-        function handleTargetHit(targetConfig, stepName, isCircle = false) {
-            const mt = performance.now() - stepStartTime;
-            totalClicks++;
-            playSound(800, 'sine', 0.08);
-
-            const targetCenterX = targetConfig.x + targetConfig.w / 2;
-            const targetCenterY = targetConfig.y + targetConfig.h / 2;
-
-            const distanceA = Math.hypot(targetCenterX - lastClickX, targetCenterY - lastClickY);
-            const correctedW = getEffectiveWidthForAngle(lastClickX, lastClickY, targetCenterX, targetCenterY, targetConfig.w, targetConfig.h);
-            
-            // Shannon Formulation: ID = log2(A / W + 1)
-            const ID = Math.log2((distanceA / correctedW) + 1);
-
-            document.getElementById('lastDistanceText').textContent = `${Math.round(distanceA)}px`;
-            document.getElementById('lastWidthText').textContent = `${Math.round(correctedW)}px`;
-            document.getElementById('lastIDText').textContent = `${ID.toFixed(2)} bits`;
-
-            const record = {
-                trialId: currentTrialIndex + 1,
-                stepName: stepName,
-                stepNumber: currentStep,
-                startX: lastClickX,
-                startY: lastClickY,
-                targetX: targetCenterX,
-                targetY: targetCenterY,
-                distanceA: distanceA,
-                nominalW: targetConfig.w,
-                correctedW: correctedW,
-                ID: ID,
-                movementTimeMT: mt,
-                stepMisses: stepMisses
-            };
-
-            if (experimentPhase === 'PRACTICE') {
-                practiceData.push(record);
-            } else if (experimentPhase === 'FORMAL') {
-                formalData.push(record);
-            }
-
-            // Move to Next Step or Next Trial
-            lastClickX = targetCenterX;
-            lastClickY = targetCenterY;
-
-            if (currentStep < 3) {
-                currentStep++;
-                stepMisses = 0;
-                stepStartTime = performance.now();
-                renderStep();
-            } else {
-                // Trial Completed
-                currentTrialIndex++;
-                currentStep = 0;
-                const maxTrials = experimentPhase === 'PRACTICE' ? TOTAL_PRACTICE_TRIALS : TOTAL_FORMAL_TRIALS;
-
-                if (currentTrialIndex < maxTrials) {
-                    renderStep();
-                } else {
-                    if (experimentPhase === 'PRACTICE') {
-                        experimentPhase = 'FORMAL';
-                        currentTrialIndex = 0;
-                        trialConfigs = generateControlledConfigs(TOTAL_FORMAL_TRIALS);
-                        practiceBanner.classList.add('hidden');
-                        showToast("練習結束！即將開始 15 輪正式實驗");
-                        renderStep();
-                    } else {
-                        experimentPhase = 'FINISHED';
-                        interactiveLayer.innerHTML = '';
-                        statusText.textContent = "實驗完成！正在計算費茨法則迴歸模型...";
-                        statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
-                        showResultsModal();
-                    }
-                }
-            }
-            updateProgressUI();
-        }
-
-        // --- Interactive Target Rendering Engine ---
-        function renderStep() {
-            interactiveLayer.innerHTML = ''; 
-            const config = trialConfigs[currentTrialIndex];
-
-            // Background Click Catch Layer for Miss Tracking
-            const bgMissCatcher = document.createElement('div');
-            bgMissCatcher.className = 'absolute inset-0 z-0';
-            bgMissCatcher.addEventListener('click', handleMissClick);
-            interactiveLayer.appendChild(bgMissCatcher);
-
-            if (currentStep === 0) {
-                // Step 0: Render Start Anchor + PREVIEW HIGHLIGHT of Next Target (Eliminates Visual Search Time)
-                statusText.textContent = "請移動眼神先確認預告目標位置，再點擊「START」起始點鎖定原點";
-                statusDot.className = "w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping";
-
-                // Render Preview Ghost Frame for Step 1
-                const preview = document.createElement('div');
-                preview.className = "absolute z-0 border-2 border-dashed border-rose-500/60 bg-rose-500/10 rounded-lg pointer-events-none";
-                preview.style.left = `${config.step1.x}px`;
-                preview.style.top = `${config.step1.y}px`;
-                preview.style.width = `${config.step1.w}px`;
-                preview.style.height = `${config.step1.h}px`;
-                interactiveLayer.appendChild(preview);
-
-                // Start Anchor Button
-                const anchor = document.createElement('button');
-                anchor.className = "absolute z-10 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold rounded-lg shadow-lg flex items-center justify-center code-font text-xs static-target glow-yellow border-2 border-white";
-                anchor.style.left = `${config.anchor.x}px`;
-                anchor.style.top = `${config.anchor.y}px`;
-                anchor.style.width = `${config.anchor.w}px`;
-                anchor.style.height = `${config.anchor.h}px`;
-                anchor.innerHTML = '<i class="fa-solid fa-location-crosshairs mr-1"></i> START';
-
-                anchor.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    playSound(600, 'sine', 0.08);
-                    const rect = anchor.getBoundingClientRect();
-                    const frameRect = document.getElementById('dashboardFrame').getBoundingClientRect();
-                    
-                    lastClickX = (rect.left - frameRect.left) + rect.width / 2;
-                    lastClickY = (rect.top - frameRect.top) + rect.height / 2;
-                    
-                    currentStep = 1;
-                    stepMisses = 0;
-                    stepStartTime = performance.now();
-                    renderStep();
-                });
-
-                interactiveLayer.appendChild(anchor);
-
-            } else {
-                // Steps 1 to 3: Active Target
-                let curTargetConfig, nextPreviewConfig, labelText, targetClass, bgDotColor;
-
-                if (currentStep === 1) {
-                    curTargetConfig = config.step1;
-                    nextPreviewConfig = config.step2;
-                    labelText = '<i class="fa-solid fa-bolt mr-1"></i> 搶票';
-                    targetClass = "bg-rose-500 hover:bg-rose-400 text-white rounded-lg glow-pink";
-                    bgDotColor = "bg-rose-500";
-                    statusText.textContent = "步驟 1/3: 請快速點擊搶票區高亮按鈕";
-                } else if (currentStep === 2) {
-                    curTargetConfig = config.step2;
-                    nextPreviewConfig = config.step3;
-                    labelText = '';
-                    targetClass = "bg-cyan-400 hover:bg-cyan-300 rounded-full glow-cyan";
-                    bgDotColor = "bg-cyan-400";
-                    statusText.textContent = "步驟 2/3: 請精準點擊座位選擇區圓點座位";
-                } else if (currentStep === 3) {
-                    curTargetConfig = config.step3;
-                    nextPreviewConfig = null;
-                    labelText = '<i class="fa-solid fa-credit-card mr-1"></i> 結帳';
-                    targetClass = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg glow-mint";
-                    bgDotColor = "bg-emerald-400";
-                    statusText.textContent = "步驟 3/3: 請點擊付款確認區結帳按鈕";
-                }
-                statusDot.className = `w-2.5 h-2.5 rounded-full ${bgDotColor} animate-ping`;
-
-                // Render Preview Ghost for Next Step if available
-                if (nextPreviewConfig) {
-                    const preview = document.createElement('div');
-                    const isCircle = currentStep === 1; // Step 2 target is circle
-                    preview.className = `absolute z-0 border-2 border-dashed border-cyan-400/60 bg-cyan-400/10 pointer-events-none ${isCircle ? 'rounded-full' : 'rounded-lg'}`;
-                    preview.style.left = `${nextPreviewConfig.x}px`;
-                    preview.style.top = `${nextPreviewConfig.y}px`;
-                    preview.style.width = `${nextPreviewConfig.w}px`;
-                    preview.style.height = `${nextPreviewConfig.h}px`;
-                    interactiveLayer.appendChild(preview);
-                }
-
-                // Render Active Target
-                const target = document.createElement('button');
-                target.className = `absolute z-10 font-bold shadow-md text-xs static-target border-2 border-white flex items-center justify-center ${targetClass}`;
-                target.style.left = `${curTargetConfig.x}px`;
-                target.style.top = `${curTargetConfig.y}px`;
-                target.style.width = `${curTargetConfig.w}px`;
-                target.style.height = `${curTargetConfig.h}px`;
-                target.innerHTML = labelText;
-
-                target.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    handleTargetHit(curTargetConfig, `Step_${currentStep}`, currentStep === 2);
-                });
-
-                interactiveLayer.appendChild(target);
-            }
-        }
-
-        // --- 4. Analytical Engine & Linear Regression ---
-        function calculateLinearRegression(data) {
-            // ISO Cleaning: Exclude Misses and Outliers (MT < 150ms or > 2500ms)
-            const cleanData = data.filter(d => d.stepMisses === 0 && d.movementTimeMT >= 150 && d.movementTimeMT <= 2500);
-            const n = cleanData.length;
-            if (n === 0) return { a: 0, b: 0, r2: 0, throughput: 0, cleanCount: 0 };
-
-            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
-            let totalTP = 0;
-
-            cleanData.forEach(d => {
-                const x = d.ID;
-                const y = d.movementTimeMT;
-                sumX += x;
-                sumY += y;
-                sumXY += x * y;
-                sumX2 += x * x;
-                sumY2 += y * y;
-                totalTP += (x / (y / 1000)); // Throughput = ID / (MT in seconds)
-            });
-
-            const meanX = sumX / n;
-            const meanY = sumY / n;
-            const slopeB = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
-            const interceptA = meanY - slopeB * meanX;
-
-            // Calculate R-Squared
-            let ssTot = 0, ssRes = 0;
-            cleanData.forEach(d => {
-                const yPred = interceptA + slopeB * d.ID;
-                ssTot += Math.pow(d.movementTimeMT - meanY, 2);
-                ssRes += Math.pow(d.movementTimeMT - yPred, 2);
-            });
-
-            const r2 = ssTot === 0 ? 0 : Math.max(0, 1 - (ssRes / ssTot));
-            const avgThroughput = totalTP / n;
-
-            return {
-                a: interceptA,
-                b: slopeB,
-                r2: r2,
-                throughput: avgThroughput,
-                cleanCount: n,
-                cleanData: cleanData
-            };
-        }
-
-        // --- 5. Render Analytical Dashboard Modal ---
-        function showResultsModal() {
-            resultsModal.classList.remove('hidden');
-
-            const reg = calculateLinearRegression(formalData);
-
-            document.getElementById('statTotalTrials').textContent = reg.cleanCount;
-            document.getElementById('statRSquared').textContent = reg.r2.toFixed(3);
-            document.getElementById('statRegressionEq').textContent = `MT = ${reg.a.toFixed(1)} + ${reg.b.toFixed(1)} × ID`;
-            document.getElementById('statAvgTP').innerHTML = `${reg.throughput.toFixed(2)} <span class="text-xs font-normal">bits/s</span>`;
-
-            const totalErrPct = totalClicks > 0 ? ((totalMisses / totalClicks) * 100).toFixed(1) : "0.0";
-            document.getElementById('statTotalMisses').innerHTML = `${totalMisses} <span class="text-xs font-normal">(${totalErrPct}%)</span>`;
-
-            // Calculate per-step statistics
-            [1, 2, 3].forEach(stepNum => {
-                const stepData = formalData.filter(d => d.stepNumber === stepNum && d.stepMisses === 0);
-                const meanID = stepData.reduce((acc, d) => acc + d.ID, 0) / (stepData.length || 1);
-                const meanMT = stepData.reduce((acc, d) => acc + d.movementTimeMT, 0) / (stepData.length || 1);
-                const misses = formalData.filter(d => d.stepNumber === stepNum).reduce((acc, d) => acc + d.stepMisses, 0);
-
-                document.getElementById(`s${stepNum}MeanID`).textContent = meanID.toFixed(2);
-                document.getElementById(`s${stepNum}MeanMT`).textContent = Math.round(meanMT);
-                document.getElementById(`s${stepNum}Misses`).textContent = misses;
-            });
-
-            // Render Chart.js Regression Plot
-            renderChart(reg);
-        }
-
-        function renderChart(reg) {
-            const ctx = document.getElementById('fittsChart').getContext('2d');
-            if (chartInstance) chartInstance.destroy();
-
-            const scatterStep1 = reg.cleanData.filter(d => d.stepNumber === 1).map(d => ({ x: d.ID, y: d.movementTimeMT }));
-            const scatterStep2 = reg.cleanData.filter(d => d.stepNumber === 2).map(d => ({ x: d.ID, y: d.movementTimeMT }));
-            const scatterStep3 = reg.cleanData.filter(d => d.stepNumber === 3).map(d => ({ x: d.ID, y: d.movementTimeMT }));
-
-            // Regression Line Coordinates
-            const minX = 1.0;
-            const maxX = 6.0;
-            const regressionLine = [
-                { x: minX, y: reg.a + reg.b * minX },
-                { x: maxX, y: reg.a + reg.b * maxX }
-            ];
-
-            chartInstance = new Chart(ctx, {
-                type: 'scatter',
-                data: {
-                    datasets: [
-                        { label: 'Step 1: 搶票區', data: scatterStep1, backgroundColor: '#f43f5e', pointRadius: 5 },
-                        { label: 'Step 2: 選位區', data: scatterStep2, backgroundColor: '#22d3ee', pointRadius: 5 },
-                        { label: 'Step 3: 付款區', data: scatterStep3, backgroundColor: '#10b981', pointRadius: 5 },
-                        {
-                            label: `迴歸擬合線 (R² = ${reg.r2.toFixed(3)})`,
-                            data: regressionLine,
-                            type: 'line',
-                            borderColor: '#fbbf24',
-                            borderWidth: 2,
-                            fill: false,
-                            pointRadius: 0
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: {
-                            type: 'linear',
-                            position: 'bottom',
-                            title: { display: true, text: 'Index of Difficulty (ID, bits)', color: '#9ca3af' },
-                            grid: { color: '#1f2937' },
-                            ticks: { color: '#9ca3af' }
-                        },
-                        y: {
-                            title: { display: true, text: 'Movement Time (MT, ms)', color: '#9ca3af' },
-                            grid: { color: '#1f2937' },
-                            ticks: { color: '#9ca3af' }
-                        }
-                    },
-                    plugins: {
-                        legend: { labels: { color: '#e5e7eb' } }
-                    }
-                }
-            });
-        }
-
-        // --- 6. Export Functions ---
-        function generateCSV() {
-            let csv = 'Trial_ID,Step_Name,Start_X,Start_Y,Target_X,Target_Y,Distance_A_px,Nominal_W_px,Corrected_W_px,ID_bits,MovementTime_MT_ms,Step_Misses\n';
-            formalData.forEach(d => {
-                csv += `${d.trialId},"${d.stepName}",${Math.round(d.startX)},${Math.round(d.startY)},${Math.round(d.targetX)},${Math.round(d.targetY)},${d.distanceA.toFixed(2)},${d.nominalW},${d.correctedW.toFixed(2)},${d.ID.toFixed(4)},${d.movementTimeMT.toFixed(2)},${d.stepMisses}\n`;
-            });
-            return csv;
-        }
-
-        // --- Event Listeners ---
-        document.getElementById('startExperimentBtn').addEventListener('click', () => {
-            welcomeOverlay.classList.add('hidden');
-            experimentPhase = 'PRACTICE';
-            currentTrialIndex = 0;
-            currentStep = 0;
-            totalClicks = 0;
-            totalMisses = 0;
-            formalData = [];
-            practiceData = [];
-            practiceBanner.classList.remove('hidden');
-            trialConfigs = generateControlledConfigs(TOTAL_PRACTICE_TRIALS);
-            updateProgressUI();
-            renderStep();
+        // Also append standalone False Start events for full auditability
+        state.eventLogs.forEach(e => {
+          rows.push([
+            e.sessionId,
+            e.blockNumber,
+            e.condition,
+            e.trialNumber,
+            e.waitIntervalMs,
+            "",
+            e.responseTimestamp,
+            "",
+            e.status,
+            1,
+            e.targetWidth,
+            e.targetHeight
+          ]);
         });
 
-        document.getElementById('resetBtn').addEventListener('click', () => {
-            experimentPhase = 'IDLE';
-            currentTrialIndex = 0;
-            currentStep = 0;
-            welcomeOverlay.classList.remove('hidden');
-            practiceBanner.classList.add('hidden');
-            interactiveLayer.innerHTML = '';
-            statusText.textContent = "請點擊「開始實驗」以啟動測試";
-            updateProgressUI();
-        });
+        const csvContent =
+          "\uFEFF" + // UTF-8 BOM for Excel compatibility
+          [headers.join(","), ...rows.map(r => r.join(","))].join("\r\n");
 
-        document.getElementById('closeModalBtn').addEventListener('click', () => {
-            resultsModal.classList.add('hidden');
-        });
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `TicketRush_${state.sessionId}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
 
-        document.getElementById('restartTestBtn').addEventListener('click', () => {
-            resultsModal.classList.add('hidden');
-            document.getElementById('resetBtn').click();
-        });
+      // ==========================================
+      // Event Listeners & Initialization
+      // ==========================================
+      document.getElementById("btn-start-home").addEventListener("click", () => {
+        showScreen("instructions", "INSTRUCTIONS", "#a855f7");
+      });
 
-        document.getElementById('downloadCsvBtn').addEventListener('click', () => {
-            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + encodeURIComponent(generateCSV());
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", csvContent);
-            downloadAnchor.setAttribute("download", `Fitts_Law_Experiment_Data_${Date.now()}.csv`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-        });
+      document.getElementById("btn-lets-go").addEventListener("click", () => {
+        prepareBlockIntro(0);
+      });
 
-        document.getElementById('copyJsonBtn').addEventListener('click', () => {
-            navigator.clipboard.writeText(generateCSV()).then(() => {
-                showToast("CSV 數據已成功複製至剪貼簿！");
-            });
-        });
+      document.getElementById("btn-start-block").addEventListener("click", () => {
+        startBlock();
+      });
 
-        // Initialize UI
-        updateProgressUI();
-    </script>
+      bookingBtn.addEventListener("mousedown", handleButtonClick);
+
+      document.getElementById("btn-continue-block2").addEventListener("click", () => {
+        prepareBlockIntro(1);
+      });
+
+      document.getElementById("btn-download-csv").addEventListener("click", downloadCSV);
+
+      document.getElementById("btn-play-again").addEventListener("click", () => {
+        resetState();
+        showScreen("home", "READY TO BOOK", "#06b6d4");
+      });
+
+      // Initialize first session
+      resetState();
+    })();
+  </script>
 </body>
 </html>
