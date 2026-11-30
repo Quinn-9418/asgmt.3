@@ -1826,4 +1826,223 @@
 
           // Bar 1: PVT RT
           if (g.pvt !== null) {
-            const
+            const bh = (g.pvt / maxVal) * h;
+            const x = groupCenter - barW - 4;
+            const y = pad.top + h - bh;
+            ctx.fillStyle = "#a855f7";
+            ctx.fillRect(x, y, barW, bh);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 10px sans-serif";
+            ctx.fillText(`${g.pvt}`, x + barW / 2, y - 5);
+          }
+
+          // Bar 2: Fitts MT
+          if (g.mt !== null) {
+            const bh = (g.mt / maxVal) * h;
+            const x = groupCenter + 4;
+            const y = pad.top + h - bh;
+            ctx.fillStyle = "#06b6d4";
+            ctx.fillRect(x, y, barW, bh);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 10px sans-serif";
+            ctx.fillText(`${g.mt}`, x + barW / 2, y - 5);
+          }
+        });
+      }
+
+      function drawLineChart() {
+        const canvas = document.getElementById("chart-line");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const pad = { top: 24, right: 20, bottom: 38, left: 48 };
+        const w = canvas.width - pad.left - pad.right;
+        const h = canvas.height - pad.top - pad.bottom;
+
+        const validMTs = state.trialLogs
+          .map(t => t.fittsMtMs)
+          .filter(v => typeof v === "number");
+        const maxVal = Math.max(700, ...(validMTs.length ? validMTs.map(v => v * 1.15) : [700]));
+
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "right";
+
+        for (let i = 0; i <= 4; i++) {
+          const val = Math.round((maxVal / 4) * i);
+          const y = pad.top + h - (h * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + w, y);
+          ctx.stroke();
+          ctx.fillText(val, pad.left - 8, y + 4);
+        }
+
+        const midX = pad.left + w * (9.5 / 19);
+        ctx.strokeStyle = "rgba(168, 85, 247, 0.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(midX, pad.top);
+        ctx.lineTo(midX, pad.top + h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "center";
+        ctx.fillText("Block 1 (Large Seats)", pad.left + w * 0.24, canvas.height - 12);
+        ctx.fillText("Block 2 (Small Seats)", pad.left + w * 0.76, canvas.height - 12);
+
+        ctx.strokeStyle = "#06b6d4";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let started = false;
+
+        state.trialLogs.forEach((t, idx) => {
+          const x = pad.left + (w * idx) / 19;
+          if (typeof t.fittsMtMs === "number") {
+            const y = pad.top + h - (t.fittsMtMs / maxVal) * h;
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          } else {
+            started = false;
+          }
+        });
+        ctx.stroke();
+
+        state.trialLogs.forEach((t, idx) => {
+          const x = pad.left + (w * idx) / 19;
+          if (typeof t.fittsMtMs === "number") {
+            const y = pad.top + h - (t.fittsMtMs / maxVal) * h;
+            ctx.fillStyle = t.blockNumber === 1 ? "#06b6d4" : "#ec4899";
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      // ==========================================
+      // CSV Data Export (Excel Compatible)
+      // ==========================================
+      function downloadCSV() {
+        const headers = [
+          "Session_ID",
+          "Block_Number",
+          "Condition",
+          "Trial_Number",
+          "Released_Seat",
+          "Random_Wait_Interval_ms",
+          "Stimulus_Onset_ms",
+          "Step1_Button_Click_ms",
+          "Step2_Seat_Click_ms",
+          "Step1_PVT_RT_ms",
+          "Step2_Fitts_MT_ms",
+          "Total_Booking_Time_ms",
+          "Move_Distance_D_px",
+          "Fitts_ID_bits",
+          "Response_Status",
+          "False_Starts",
+          "Seat_Misclicks",
+          "Seat_Width_px",
+          "Seat_Height_px"
+        ];
+
+        const rows = state.trialLogs.map(t => [
+          t.sessionId,
+          t.blockNumber,
+          t.condition,
+          t.trialNumber,
+          t.releasedSeat,
+          t.waitIntervalMs,
+          t.stimulusOnset !== null ? t.stimulusOnset : "",
+          t.step1ClickTimestamp !== null ? t.step1ClickTimestamp : "",
+          t.step2ClickTimestamp !== null ? t.step2ClickTimestamp : "",
+          t.pvtRtMs !== null ? t.pvtRtMs : "",
+          t.fittsMtMs !== null ? t.fittsMtMs : "",
+          t.totalTimeMs !== null ? t.totalTimeMs : "",
+          t.distancePx !== null ? t.distancePx : "",
+          t.fittsID !== null ? t.fittsID : "",
+          t.status,
+          t.falseStartsBeforeHit,
+          t.seatMisclicks,
+          t.seatWidth,
+          t.seatHeight
+        ]);
+
+        state.eventLogs.forEach(e => {
+          rows.push([
+            e.sessionId,
+            e.blockNumber,
+            e.condition,
+            e.trialNumber,
+            e.releasedSeat,
+            e.waitIntervalMs,
+            "",
+            e.responseTimestamp,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            e.status,
+            1,
+            0,
+            e.seatWidth,
+            e.seatHeight
+          ]);
+        });
+
+        const csvContent =
+          "\uFEFF" +
+          [headers.join(","), ...rows.map(r => r.join(","))].join("\r\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `TicketRush_${state.sessionId}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      // ==========================================
+      // Event Listeners & Initialization
+      // ==========================================
+      document.getElementById("btn-start-home").addEventListener("click", () => {
+        showScreen("instructions", "INSTRUCTIONS", "#a855f7");
+      });
+
+      document.getElementById("btn-lets-go").addEventListener("click", () => {
+        prepareBlockIntro(0);
+      });
+
+      document.getElementById("btn-start-block").addEventListener("click", () => {
+        startBlock();
+      });
+
+      bookingBtn.addEventListener("mousedown", handleBookingButtonClick);
+
+      document.getElementById("btn-continue-block2").addEventListener("click", () => {
+        prepareBlockIntro(1);
+      });
+
+      document.getElementById("btn-download-csv").addEventListener("click", downloadCSV);
+
+      document.getElementById("btn-play-again").addEventListener("click", () => {
+        resetState();
+        showScreen("home", "READY TO BOOK", "#06b6d4");
+      });
+
+      resetState();
+    })();
+  </script>
+</body>
+</html>
