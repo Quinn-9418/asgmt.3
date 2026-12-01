@@ -1624,7 +1624,9 @@
       function calcConditionStats(conditionName) {
         const trials = state.trialLogs.filter(t => t.condition === conditionName);
         const hits = trials.filter(t => t.status === "Hit");
-        const pvtValid = trials.filter(t => typeof t.pvtRtMs === "number").map(t => t.pvtRtMs);
+        const pvtRaw = trials.filter(t => typeof t.pvtRtMs === "number").map(t => t.pvtRtMs);
+        const pvtValid = pvtRaw.filter(rt => rt >= 100);
+        const condAnticipations = pvtRaw.filter(rt => rt < 100).length;
         const fittsValid = hits.filter(t => typeof t.fittsMtMs === "number").map(t => t.fittsMtMs);
         const totalValid = hits.filter(t => typeof t.totalTimeMs === "number").map(t => t.totalTimeMs);
         const distances = hits.filter(t => typeof t.distancePx === "number").map(t => t.distancePx);
@@ -1633,7 +1635,7 @@
         const totalMisclicks = trials.reduce((acc, t) => acc + (t.seatMisclicks || 0), 0);
         const falseStarts = state.eventLogs.filter(
           e => e.condition === conditionName && e.status === "False Start"
-        ).length;
+        ).length + condAnticipations;
 
         const avgDist = distances.length ? Math.round(distances.reduce((a, b) => a + b, 0) / distances.length) : null;
         const avgID = ids.length ? (ids.reduce((a, b) => a + b, 0) / ids.length).toFixed(2) : null;
@@ -1661,11 +1663,13 @@
         const smallStats = calcConditionStats("Small Seat");
 
         const allHits = state.trialLogs.filter(t => t.status === "Hit");
-        const allPvtRTs = state.trialLogs.filter(t => typeof t.pvtRtMs === "number").map(t => t.pvtRtMs).filter(rt => rt >= 100);
+        const rawPvtRTs = state.trialLogs.filter(t => typeof t.pvtRtMs === "number").map(t => t.pvtRtMs);
+        const allPvtRTs = rawPvtRTs.filter(rt => rt >= 100);
+        const anticipationCount = rawPvtRTs.filter(rt => rt < 100).length;
         const allFittsMTs = allHits.filter(t => typeof t.fittsMtMs === "number").map(t => t.fittsMtMs);
         const totalMisses = state.trialLogs.filter(t => t.status === "Miss").length;
-        const totalFalseStarts = state.eventLogs.filter(e => e.status === "False Start").length;
-
+        const totalFalseStarts = state.eventLogs.filter(e => e.status === "False Start").length + anticipationCount;
+        
         document.getElementById("res-total").textContent = state.trialLogs.length;
         document.getElementById("res-secured").textContent = allHits.length;
         document.getElementById("res-missed").textContent = totalMisses;
@@ -1735,7 +1739,7 @@
         const slowest10 = (sorted.slice(-k10).reduce((a, b) => a + b, 0) / k10).toFixed(1) + " ms";
         const meanSpeed = (validRTs.reduce((acc, rt) => acc + (1000 / rt), 0) / n).toFixed(3) + " s⁻¹";
         const lapses = validRTs.filter(rt => rt >= 500).length + step1Timeouts;
-        const falseStarts = totalFalseStarts + validRTs.filter(rt => rt < 100).length;
+        const falseStarts = totalFalseStarts;
 
         const rows = [
           ["1. Mean RT (Step 1)", meanRT, "Average vigilance reaction time on release button"],
