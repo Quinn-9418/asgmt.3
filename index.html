@@ -37,7 +37,6 @@
       flex-direction: column;
     }
 
-    /* Top Navigation Bar */
     header {
       width: 100%;
       padding: 14px 32px;
@@ -94,7 +93,6 @@
       box-shadow: 0 0 8px var(--neon-cyan);
     }
 
-    /* Main Container */
     main {
       flex: 1;
       display: flex;
@@ -127,7 +125,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 30px rgba(168, 85, 247, 0.12);
     }
 
-    /* Buttons */
     .btn-primary {
       background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
       color: #fff;
@@ -164,7 +161,6 @@
       box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
     }
 
-    /* Home Screen */
     .home-hero {
       text-align: center;
     }
@@ -232,7 +228,6 @@
       color: var(--text-muted);
     }
 
-    /* Instructions Screen */
     .inst-box {
       background: rgba(13, 10, 30, 0.85);
       border-left: 4px solid var(--neon-cyan);
@@ -264,7 +259,6 @@
       font-size: 1.15rem;
     }
 
-    /* Block Intro Screen */
     .block-intro {
       text-align: center;
     }
@@ -295,7 +289,6 @@
       box-shadow: 0 0 18px rgba(6, 182, 212, 0.65);
     }
 
-    /* Game Screen */
     .concert-card {
       padding: 22px 26px;
     }
@@ -396,7 +389,6 @@
       box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
     }
 
-    /* HUD Bar */
     .hud-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -424,7 +416,6 @@
       color: #f8fafc;
     }
 
-    /* Arena Layout */
     .interaction-arena {
       background: rgba(8, 6, 20, 0.88);
       border: 1px solid rgba(168, 85, 247, 0.28);
@@ -445,7 +436,6 @@
       min-height: 24px;
     }
 
-    /* Fixed Bounding Box Seat Map (Same outer footprint across conditions so Distance D is controlled!) */
     .seat-map-wrapper {
       width: 100%;
       max-width: 520px;
@@ -470,7 +460,6 @@
       border-radius: 0 0 12px 12px;
     }
 
-    /* Fixed 460x168px interior container for seat grid */
     .seat-grid-container {
       width: 100%;
       height: 168px;
@@ -488,14 +477,12 @@
       justify-items: center;
     }
 
-    /* Condition 1: Large Seats (3 rows x 4 cols = 12 seats, each 94x44px) */
     .seat-grid.grid-large {
       grid-template-columns: repeat(4, 1fr);
       grid-template-rows: repeat(3, 1fr);
       gap: 10px;
     }
 
-    /* Condition 2: Small Seats (5 rows x 8 cols = 40 seats, each 44x25px) */
     .seat-grid.grid-small {
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(5, 1fr);
@@ -573,7 +560,6 @@
       vertical-align: middle;
     }
 
-    /* Fixed PVT Trigger Button (Constant size & position across conditions) */
     .pvt-btn-slot {
       display: flex;
       align-items: center;
@@ -622,7 +608,6 @@
       opacity: 0.45;
     }
 
-    /* Feedback Banner */
     .feedback-slot {
       height: 30px;
       margin-top: 8px;
@@ -688,7 +673,6 @@
       transition: width 0.25s ease;
     }
 
-    /* Results Dashboard */
     .report-header {
       text-align: center;
       margin-bottom: 24px;
@@ -819,7 +803,6 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
   <header>
     <div class="brand">
       <div class="brand-logo">TICKET RUSH</div>
@@ -844,7 +827,7 @@
 
         <div class="info-grid">
           <div class="info-box">
-            <div class="val">10 Trials</div>
+            <div class="val"><span class="txt-per-block">15</span> Trials</div>
             <div class="lbl">Per Seat Condition</div>
           </div>
           <div class="info-box">
@@ -852,11 +835,11 @@
             <div class="lbl">Large vs. Small Seats</div>
           </div>
           <div class="info-box">
-            <div class="val">20 Trials</div>
+            <div class="val"><span class="txt-total">30</span> Trials</div>
             <div class="lbl">Total Challenges</div>
           </div>
           <div class="info-box">
-            <div class="val">3–5 Min</div>
+            <div class="val" id="txt-minutes">3–5 Min</div>
             <div class="lbl">Estimated Playtime</div>
           </div>
         </div>
@@ -878,10 +861,11 @@
           </div>
           <p style="margin-top: 8px; color: #f472b6; font-weight: 700;">請注意：</p>
           <ol>
+            <li>請使用<strong>外接滑鼠</strong>，並將瀏覽器縮放維持 100%。</li>
             <li>在售票按鈕亮起前，請不要提前點擊（會計為 False Start 搶跑）。</li>
             <li>按鈕亮起後，請盡快點擊按鈕並接著點選亮起的藍色座位。</li>
             <li>若超過時限未完成選位，該座位將被搶走並視為未成功搶票。</li>
-            <li>遊戲將分為「大座位區」與「小座位區」兩個回合，請完成全部 20 題。</li>
+            <li>遊戲將分為「大座位區」與「小座位區」兩個回合，請完成全部 <span class="txt-total">30</span> 題。</li>
           </ol>
           <div class="inst-ready">Ready to get your ticket?</div>
         </div>
@@ -907,7 +891,7 @@
           <span style="font-size: 0.82rem; color: #94a3b8;" id="intro-preview-label">Target Seat Size Preview</span>
         </div>
 
-        <p style="color: #67e8f9; font-weight: 700; margin-bottom: 22px;">Keep your cursor on the bottom button while waiting! (10 Trials)</p>
+        <p style="color: #67e8f9; font-weight: 700; margin-bottom: 22px;">Keep your cursor on the bottom button while waiting! (<span class="txt-per-block">15</span> Trials)</p>
         <button class="btn-primary" id="btn-start-block">START BLOCK</button>
       </div>
     </section>
@@ -915,7 +899,6 @@
     <!-- 4. Active Game Screen -->
     <section id="screen-game" class="screen">
       <div class="card concert-card">
-        <!-- Concert Poster & Metadata -->
         <div class="concert-header">
           <div class="poster-art">
             <span>WORLD TOUR</span>
@@ -936,11 +919,10 @@
           </div>
         </div>
 
-        <!-- Game Progress HUD -->
         <div class="hud-bar">
           <div class="hud-item">
             <div class="hud-label">TRIAL</div>
-            <div class="hud-value" id="hud-trial">1 / 10</div>
+            <div class="hud-value" id="hud-trial">1 / 15</div>
           </div>
           <div class="hud-item">
             <div class="hud-label">SECURED</div>
@@ -956,11 +938,9 @@
           </div>
         </div>
 
-        <!-- Interaction Area: Seat Map (Fitts's Law) + PVT Trigger Button -->
         <div class="interaction-arena">
           <div class="phase-message" id="phase-message">Tickets are not available yet...</div>
 
-          <!-- Simulated Concert Seat Map -->
           <div class="seat-map-wrapper">
             <div class="stage-bar">MAIN STAGE 舞台區</div>
             <div class="seat-grid-container">
@@ -976,7 +956,6 @@
             </div>
           </div>
 
-          <!-- Step 1: Fixed PVT Trigger Button -->
           <div class="pvt-btn-slot">
             <button id="booking-btn" class="state-waiting" type="button">
               WAITING...
@@ -988,7 +967,6 @@
           </div>
         </div>
 
-        <!-- Bottom Section -->
         <div class="game-footer">
           <span id="bottom-instruction">Step 1: 按鈕亮起立即點擊 ➔ Step 2: 移動滑鼠點擊亮起的座位</span>
           <div class="progress-track">
@@ -1035,10 +1013,9 @@
           <div class="session-tag" id="report-session-id">Session ID: ---</div>
         </div>
 
-        <!-- Overall Statistics -->
         <div class="summary-cards">
           <div class="stat-card">
-            <div class="num" id="res-total">20</div>
+            <div class="num" id="res-total">30</div>
             <div class="lbl">Total Trials</div>
           </div>
           <div class="stat-card">
@@ -1063,7 +1040,6 @@
           </div>
         </div>
 
-        <!-- Condition Comparison Table (Fitts's Law Seat Size) -->
         <div class="section-title">🎯 Fitts's Law Comparison: Large Seats vs. Small Seats (Step 2 Movement)</div>
         <table>
           <thead>
@@ -1107,7 +1083,6 @@
           </tbody>
         </table>
 
-        <!-- Charts -->
         <div class="charts-grid">
           <div class="chart-box">
             <h4>Step 1 (PVT RT) vs. Step 2 (Fitts MT) by Condition (ms)</h4>
@@ -1119,7 +1094,6 @@
           </div>
         </div>
 
-        <!-- Standard 7 PVT Metrics Table (Computed from Step 1 PVT Reaction Time) -->
         <div class="section-title">🧠 Standard 7 PVT Vigilance Metrics (Step 1 Button Reaction)</div>
         <table>
           <thead>
@@ -1132,10 +1106,8 @@
           <tbody id="pvt-7-tbody"></tbody>
         </table>
 
-        <!-- Automated Neutral Interpretation -->
         <div class="interpretation-box" id="report-interpretation"></div>
 
-        <!-- Export & Restart Controls -->
         <div class="report-actions">
           <button class="btn-secondary" id="btn-download-csv">DOWNLOAD DATA (CSV)</button>
           <button class="btn-primary" id="btn-play-again">PLAY AGAIN</button>
@@ -1149,12 +1121,16 @@
       // ==========================================
       // Configurable Experiment Parameters
       // ==========================================
+      // Default 15 trials/block => 30 trials total (~3.4 min, satisfies the >= 3 min requirement).
+      // For a short demo recording only, open the page with ?trials=2
+      const urlTrials = parseInt(new URLSearchParams(location.search).get("trials"), 10);
+
       const CONFIG = {
-        trialsPerBlock: 10,
-        minWaitMs: 2000,         // 2s minimum ISI
-        maxWaitMs: 7000,         // 7s maximum ISI
-        step1WindowMs: 2000,     // 2s window to click PVT button
-        step2WindowMs: 2500,     // 2.5s window to move & click target seat
+        trialsPerBlock: urlTrials > 0 ? urlTrials : 15,
+        minWaitMs: 2000,
+        maxWaitMs: 7000,
+        step1WindowMs: 2000,
+        step2WindowMs: 2500,
         feedbackDurationMs: 1150,
         conditions: [
           {
@@ -1181,6 +1157,19 @@
           }
         ]
       };
+
+      const TOTAL_TRIALS = CONFIG.trialsPerBlock * CONFIG.conditions.length;
+
+      // Sync all trial-count text with CONFIG
+      function applyTrialText() {
+        document.querySelectorAll(".txt-per-block").forEach(el => el.textContent = CONFIG.trialsPerBlock);
+        document.querySelectorAll(".txt-total").forEach(el => el.textContent = TOTAL_TRIALS);
+        document.getElementById("res-total").textContent = TOTAL_TRIALS;
+        document.getElementById("hud-trial").textContent = `1 / ${CONFIG.trialsPerBlock}`;
+        if (urlTrials > 0) {
+          document.getElementById("txt-minutes").textContent = "Demo";
+        }
+      }
 
       // ==========================================
       // Game & Experiment State
@@ -1334,8 +1323,7 @@
         document.getElementById("hud-false").textContent = blockFalseStarts;
 
         const totalCompleted = state.trialLogs.length;
-        const totalAll = CONFIG.trialsPerBlock * CONFIG.conditions.length;
-        document.getElementById("progress-fill").style.width = `${(totalCompleted / totalAll) * 100}%`;
+        document.getElementById("progress-fill").style.width = `${(totalCompleted / TOTAL_TRIALS) * 100}%`;
       }
 
       function pickRandomSeatIndex() {
@@ -1363,7 +1351,6 @@
         state.activeSeatIndex = pickRandomSeatIndex();
         state.activeSeatLabel = seatLabels[state.activeSeatIndex];
 
-        // Random unpredictable interval between 2000ms and 7000ms
         state.waitDurationMs = Math.floor(
           CONFIG.minWaitMs + Math.random() * (CONFIG.maxWaitMs - CONFIG.minWaitMs)
         );
@@ -1387,7 +1374,7 @@
       }
 
       // ==========================================
-      // Step 1: PVT Stimulus (Booking Button Lights Up)
+      // Step 1: PVT Stimulus
       // ==========================================
       function triggerStep1PVT() {
         if (state.phase !== "WAITING") return;
@@ -1447,7 +1434,7 @@
       }
 
       // ==========================================
-      // Step 2: Fitts's Law Target (Seat Lights Up)
+      // Step 2: Fitts's Law Target
       // ==========================================
       function triggerStep2Fitts() {
         state.phase = "STEP2_FITTS";
@@ -1480,13 +1467,11 @@
         const seatClickTime = performance.now();
 
         if (clickedLabel !== state.activeSeatLabel) {
-          // Player clicked an adjacent inactive seat (spatial error)
           state.seatMisclicksInCurrentTrial += 1;
           showFeedback(`Wrong seat (${clickedLabel})! Click glowing seat ${state.activeSeatLabel}!`, "fb-false");
           return;
         }
 
-        // Valid Hit on Target Seat!
         clearTimeout(state.step2TimerId);
         state.phase = "FEEDBACK";
 
@@ -1494,7 +1479,7 @@
         const fittsMtMs = Math.round(seatClickTime - state.step1ClickTime);
         const totalTimeMs = state.pvtRtMs + fittsMtMs;
 
-        // Calculate Fitts's Law Distance D (from Step 1 click point to Target Seat center) & Index of Difficulty (ID)
+        // D: Step-1 click point -> target seat center. W: smaller seat dimension.
         const rect = seatEl.getBoundingClientRect();
         const seatCenterX = rect.left + rect.width / 2;
         const seatCenterY = rect.top + rect.height / 2;
@@ -1502,7 +1487,6 @@
           seatCenterX - state.step1ClickCoords.x,
           seatCenterY - state.step1ClickCoords.y
         );
-        // Effective width W = smaller dimension (or geometric mean) of target seat
         const effectiveW = Math.min(cond.seatWidth, cond.seatHeight);
         const indexOfDifficulty = Math.log2((2 * distPx) / effectiveW);
 
@@ -1527,6 +1511,7 @@
           distancePx: Number(distPx.toFixed(1)),
           fittsID: Number(indexOfDifficulty.toFixed(2)),
           status: "Hit",
+          missStage: "",
           falseStartsBeforeHit: state.falseStartsInCurrentTrial,
           seatMisclicks: state.seatMisclicksInCurrentTrial,
           seatWidth: cond.seatWidth,
@@ -1576,7 +1561,7 @@
           stimulusOnset: Number(state.stimulusOnsetTime.toFixed(2)),
           step1ClickTimestamp: state.step1ClickTime ? Number(state.step1ClickTime.toFixed(2)) : null,
           step2ClickTimestamp: null,
-          pvtRtMs: state.pvtRtMs, // Recorded if Step 1 succeeded before Step 2 timed out
+          pvtRtMs: state.pvtRtMs,
           fittsMtMs: null,
           totalTimeMs: null,
           distancePx: null,
@@ -1688,13 +1673,13 @@
         document.getElementById("res-pvt-rt").textContent = allPvtRTs.length ? `${mean(allPvtRTs)} ms` : "N/A";
         document.getElementById("res-fitts-mt").textContent = allFittsMTs.length ? `${mean(allFittsMTs)} ms` : "N/A";
 
-        // Populate Fitts's Law Comparison Table
-        document.getElementById("cmp-mt-large").textContent = largeStats.avgFittsMT !== null ? `${largeStats.avgFittsMT} ms` : "Insufficient data";
-        document.getElementById("cmp-mt-small").textContent = smallStats.avgFittsMT !== null ? `${smallStats.avgFittsMT} ms` : "Insufficient data";
-        document.getElementById("cmp-rt-large").textContent = largeStats.avgPvtRT !== null ? `${largeStats.avgPvtRT} ms` : "Insufficient data";
-        document.getElementById("cmp-rt-small").textContent = smallStats.avgPvtRT !== null ? `${smallStats.avgPvtRT} ms` : "Insufficient data";
-        document.getElementById("cmp-tot-large").textContent = largeStats.avgTotalTime !== null ? `${largeStats.avgTotalTime} ms` : "Insufficient data";
-        document.getElementById("cmp-tot-small").textContent = smallStats.avgTotalTime !== null ? `${smallStats.avgTotalTime} ms` : "Insufficient data";
+        const fmt = v => v !== null ? `${v} ms` : "Insufficient data";
+        document.getElementById("cmp-mt-large").textContent = fmt(largeStats.avgFittsMT);
+        document.getElementById("cmp-mt-small").textContent = fmt(smallStats.avgFittsMT);
+        document.getElementById("cmp-rt-large").textContent = fmt(largeStats.avgPvtRT);
+        document.getElementById("cmp-rt-small").textContent = fmt(smallStats.avgPvtRT);
+        document.getElementById("cmp-tot-large").textContent = fmt(largeStats.avgTotalTime);
+        document.getElementById("cmp-tot-small").textContent = fmt(smallStats.avgTotalTime);
 
         document.getElementById("cmp-id-large").textContent =
           largeStats.avgDist !== null ? `${largeStats.avgDist} px / ${largeStats.avgID} bits` : "--";
@@ -1706,26 +1691,24 @@
         document.getElementById("cmp-acc-large").textContent = largeStats.accuracy;
         document.getElementById("cmp-acc-small").textContent = smallStats.accuracy;
 
-        // Populate Standard 7 PVT Metrics (from Step 1 PVT RT)
         const step1Timeouts = state.trialLogs.filter(t => t.missStage === "Miss_Step1").length;
         render7PVTMetrics(allPvtRTs, step1Timeouts, totalFalseStarts);
 
-        // Draw Visual Charts
         drawGroupedBarChart(largeStats, smallStats);
         drawLineChart();
 
-        // Neutral Automated Interpretation
+        // Neutral interpretation (describes Step 2 movement time only)
         const interpBox = document.getElementById("report-interpretation");
         if (largeStats.avgFittsMT === null || smallStats.avgFittsMT === null) {
           interpBox.textContent = "Interpretation: Insufficient valid seat-selection trials in one or both conditions to compare Fitts's Law movement times.";
         } else {
           const mtDiff = smallStats.avgFittsMT - largeStats.avgFittsMT;
           if (Math.abs(mtDiff) <= 15) {
-            interpBox.textContent = `Interpretation: Your Step 2 seat-selection movement time was similar across both conditions (Large Seats: ${largeStats.avgFittsMT} ms vs. Small Seats: ${smallStats.avgFittsMT} ms), while Step 1 baseline PVT vigilance RT remained steady at ${mean(allPvtRTs)} ms.`;
+            interpBox.textContent = `Interpretation: Your Step 2 seat-selection movement time was similar across both conditions (Large Seats: ${largeStats.avgFittsMT} ms vs. Small Seats: ${smallStats.avgFittsMT} ms).`;
           } else if (mtDiff > 15) {
-            interpBox.textContent = `Interpretation: Your Step 2 seat-selection movement time was faster in the Large Seats condition (${largeStats.avgFittsMT} ms, ID = ${largeStats.avgID} bits) compared to the Small Seats condition (${smallStats.avgFittsMT} ms, ID = ${smallStats.avgID} bits), reflecting a +${mtDiff} ms increase when targeting smaller seats.`;
+            interpBox.textContent = `Interpretation: Your Step 2 seat-selection movement time was faster in the Large Seats condition (${largeStats.avgFittsMT} ms, ID = ${largeStats.avgID} bits) compared to the Small Seats condition (${smallStats.avgFittsMT} ms, ID = ${smallStats.avgID} bits), a difference of ${mtDiff} ms.`;
           } else {
-            interpBox.textContent = `Interpretation: Your Step 2 seat-selection movement time was faster in the Small Seats condition (${smallStats.avgFittsMT} ms) compared to the Large Seats condition (${largeStats.avgFittsMT} ms), showing a ${Math.abs(mtDiff)} ms difference.`;
+            interpBox.textContent = `Interpretation: Your Step 2 seat-selection movement time was faster in the Small Seats condition (${smallStats.avgFittsMT} ms) compared to the Large Seats condition (${largeStats.avgFittsMT} ms), a difference of ${Math.abs(mtDiff)} ms.`;
           }
         }
       }
@@ -1783,7 +1766,6 @@
         const vals = [largeStats.avgPvtRT, largeStats.avgFittsMT, smallStats.avgPvtRT, smallStats.avgFittsMT].filter(v => v !== null);
         const maxVal = Math.max(600, ...(vals.length ? vals.map(v => v * 1.25) : [600]));
 
-        // Gridlines
         ctx.strokeStyle = "rgba(255,255,255,0.1)";
         ctx.fillStyle = "#94a3b8";
         ctx.font = "11px sans-serif";
@@ -1799,7 +1781,6 @@
           ctx.fillText(val, pad.left - 8, y + 4);
         }
 
-        // Legend
         ctx.fillStyle = "#a855f7";
         ctx.fillRect(pad.left + 10, 8, 10, 10);
         ctx.fillStyle = "#cbd5e1";
@@ -1824,7 +1805,6 @@
           ctx.font = "12px sans-serif";
           ctx.fillText(g.label, groupCenter, canvas.height - 12);
 
-          // Bar 1: PVT RT
           if (g.pvt !== null) {
             const bh = (g.pvt / maxVal) * h;
             const x = groupCenter - barW - 4;
@@ -1836,7 +1816,6 @@
             ctx.fillText(`${g.pvt}`, x + barW / 2, y - 5);
           }
 
-          // Bar 2: Fitts MT
           if (g.mt !== null) {
             const bh = (g.mt / maxVal) * h;
             const x = groupCenter + 4;
@@ -1859,6 +1838,10 @@
         const w = canvas.width - pad.left - pad.right;
         const h = canvas.height - pad.top - pad.bottom;
 
+        // x position of trial index idx (0 .. TOTAL_TRIALS-1)
+        const span = Math.max(1, TOTAL_TRIALS - 1);
+        const xAt = idx => pad.left + (w * idx) / span;
+
         const validMTs = state.trialLogs
           .map(t => t.fittsMtMs)
           .filter(v => typeof v === "number");
@@ -1879,7 +1862,8 @@
           ctx.fillText(val, pad.left - 8, y + 4);
         }
 
-        const midX = pad.left + w * (9.5 / 19);
+        // Block divider between last trial of block 1 and first trial of block 2
+        const midX = pad.left + (w * (CONFIG.trialsPerBlock - 0.5)) / span;
         ctx.strokeStyle = "rgba(168, 85, 247, 0.45)";
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -1890,8 +1874,8 @@
 
         ctx.fillStyle = "#94a3b8";
         ctx.textAlign = "center";
-        ctx.fillText("Block 1 (Large Seats)", pad.left + w * 0.24, canvas.height - 12);
-        ctx.fillText("Block 2 (Small Seats)", pad.left + w * 0.76, canvas.height - 12);
+        ctx.fillText("Block 1 (Large Seats)", (pad.left + midX) / 2, canvas.height - 12);
+        ctx.fillText("Block 2 (Small Seats)", (midX + pad.left + w) / 2, canvas.height - 12);
 
         ctx.strokeStyle = "#06b6d4";
         ctx.lineWidth = 2;
@@ -1899,7 +1883,7 @@
         let started = false;
 
         state.trialLogs.forEach((t, idx) => {
-          const x = pad.left + (w * idx) / 19;
+          const x = xAt(idx);
           if (typeof t.fittsMtMs === "number") {
             const y = pad.top + h - (t.fittsMtMs / maxVal) * h;
             if (!started) {
@@ -1915,7 +1899,7 @@
         ctx.stroke();
 
         state.trialLogs.forEach((t, idx) => {
-          const x = pad.left + (w * idx) / 19;
+          const x = xAt(idx);
           if (typeof t.fittsMtMs === "number") {
             const y = pad.top + h - (t.fittsMtMs / maxVal) * h;
             ctx.fillStyle = t.blockNumber === 1 ? "#06b6d4" : "#ec4899";
@@ -1946,11 +1930,14 @@
           "Move_Distance_D_px",
           "Fitts_ID_bits",
           "Response_Status",
+          "Miss_Stage",
           "False_Starts",
           "Seat_Misclicks",
           "Seat_Width_px",
           "Seat_Height_px"
         ];
+
+        const val = v => (v === null || v === undefined) ? "" : v;
 
         const rows = state.trialLogs.map(t => [
           t.sessionId,
@@ -1959,15 +1946,16 @@
           t.trialNumber,
           t.releasedSeat,
           t.waitIntervalMs,
-          t.stimulusOnset !== null ? t.stimulusOnset : "",
-          t.step1ClickTimestamp !== null ? t.step1ClickTimestamp : "",
-          t.step2ClickTimestamp !== null ? t.step2ClickTimestamp : "",
-          t.pvtRtMs !== null ? t.pvtRtMs : "",
-          t.fittsMtMs !== null ? t.fittsMtMs : "",
-          t.totalTimeMs !== null ? t.totalTimeMs : "",
-          t.distancePx !== null ? t.distancePx : "",
-          t.fittsID !== null ? t.fittsID : "",
+          val(t.stimulusOnset),
+          val(t.step1ClickTimestamp),
+          val(t.step2ClickTimestamp),
+          val(t.pvtRtMs),
+          val(t.fittsMtMs),
+          val(t.totalTimeMs),
+          val(t.distancePx),
+          val(t.fittsID),
           t.status,
+          val(t.missStage),
           t.falseStartsBeforeHit,
           t.seatMisclicks,
           t.seatWidth,
@@ -1991,6 +1979,7 @@
             "",
             "",
             e.status,
+            "",
             1,
             0,
             e.seatWidth,
@@ -2041,6 +2030,7 @@
         showScreen("home", "READY TO BOOK", "#06b6d4");
       });
 
+      applyTrialText();
       resetState();
     })();
   </script>
