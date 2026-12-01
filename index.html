@@ -1661,7 +1661,7 @@
         const smallStats = calcConditionStats("Small Seat");
 
         const allHits = state.trialLogs.filter(t => t.status === "Hit");
-        const allPvtRTs = state.trialLogs.filter(t => typeof t.pvtRtMs === "number").map(t => t.pvtRtMs);
+        const allPvtRTs = state.trialLogs.filter(t => typeof t.pvtRtMs === "number").map(t => t.pvtRtMs).filter(rt => rt >= 100);
         const allFittsMTs = allHits.filter(t => typeof t.fittsMtMs === "number").map(t => t.fittsMtMs);
         const totalMisses = state.trialLogs.filter(t => t.status === "Miss").length;
         const totalFalseStarts = state.eventLogs.filter(e => e.status === "False Start").length;
