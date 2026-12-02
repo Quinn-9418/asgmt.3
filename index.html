@@ -1488,7 +1488,7 @@
           seatCenterY - state.step1ClickCoords.y
         );
         const effectiveW = Math.min(cond.seatWidth, cond.seatHeight);
-        const indexOfDifficulty = Math.log2((2 * distPx) / effectiveW);
+        const indexOfDifficulty = Math.log2((distPx / effectiveW) + 1);
 
         seatEl.classList.remove("seat-target");
         seatEl.classList.add("seat-secured");
